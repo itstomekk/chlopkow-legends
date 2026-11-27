@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHŁOPKÓW LEGENDS — szybkie menu gier</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/favicon-polonia.png">
+<style>
+  @font-face { font-family: PixelifySans; src: url(fonts/PixelifySans-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-024F; }
+  @font-face { font-family: PixelifySans; src: url(fonts/PixelifySans-400-latin.woff2) format('woff2'); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #0b1220; color: #f5f0e0; font: 16px/1.4 PixelifySans, monospace; }
+  header { padding: 20px 16px 6px; text-align: center; }
+  header img { width: min(320px, 70vw); image-rendering: pixelated; }
+  h1 { margin: 6px 0 2px; font-size: clamp(20px, 5vw, 30px); color: #ffd21f; letter-spacing: 2px; font-weight: normal; }
+  header p { margin: 0; color: #9aa0c0; font-size: 14px; }
+  main { max-width: 980px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  a.card { display: flex; gap: 12px; align-items: center; padding: 14px; border: 2px solid #34476e; border-radius: 8px; background: #172442; color: inherit; text-decoration: none; min-height: 84px; }
+  a.card:hover, a.card:focus-visible { border-color: #ffd21f; background: #1f3058; outline: none; }
+  a.card .ico { font-size: 34px; width: 44px; text-align: center; flex: none; }
+  a.card b { display: block; font-weight: normal; font-size: 18px; color: #fff; }
+  a.card span { color: #c8cee0; font-size: 13px; }
+  a.card.new { border-color: #7cff6b; }
+  a.card.new b::after { content: ' NOWE'; font-size: 11px; color: #7cff6b; vertical-align: super; }
+  h2 { grid-column: 1 / -1; margin: 10px 0 0; font-weight: normal; font-size: 15px; color: #9fd0f0; letter-spacing: 1px; }
+  footer { text-align: center; padding: 18px 12px 28px; color: #6f7898; font-size: 12px; }
+  footer a { color: #9fd0f0; }
+</style>
+</head>
+<body>
+<header>
+  <img src="img/boot-logo.png" alt="CHŁOPKÓW LEGENDS">
+  <h1>SZYBKIE MENU GIER</h1>
+  <p>Kliknij grę: od razu startuje, na jednorazowym zapisie (twój prawdziwy zapis zostaje nietknięty).</p>
+</header>
+<main>
+  <h2>PLANSZE</h2>
+  <a class="card new" href="index.html?play=stodola"><div class="ico">🚜</div><div><b>Bitwa o stodołę</b><span>Tanki z Pegasusa po wiejsku. 1–2 graczy. Greybox.</span></div></a>
+  <a class="card" href="index.html?play=sprint"><div class="ico">🏃</div><div><b>Bieg na 100 metrów</b><span>Plansza, do 4 osób.</span></div></a>
+  <a class="card" href="index.html?play=liquid"><div class="ico">💧</div><div><b>Wojna płynów</b><span>Plansza, do 4 osób.</span></div></a>
+  <a class="card" href="index.html?play=brawl"><div class="ico">🥊</div><div><b>Bijatyka</b><span>Bitka we wsi.</span></div></a>
+  <h2>MINIGRY WE WSI</h2>
+  <a class="card" href="index.html?play=pig"><div class="ico">🐷</div><div><b>Świnka Pepa</b><span>Złap świnię.</span></div></a>
+  <a class="card" href="index.html?play=dogs"><div class="ico">🥚</div><div><b>Pastwisko</b><span>Jajka i psy.</span></div></a>
+  <a class="card" href="index.html?play=skeet"><div class="ico">🎯</div><div><b>PPM Strzelectwo</b><span>Rzutki.</span></div></a>
+  <a class="card" href="index.html?play=ducks"><div class="ico">🦆</div><div><b>Kaczki</b><span>Polowanie na kaczki.</span></div></a>
+  <a class="card" href="index.html?play=mowing"><div class="ico">🌾</div><div><b>Boisko</b><span>Koszenie.</span></div></a>
+  <h2>INNE</h2>
+  <a class="card" href="index.html?play=world"><div class="ico">🗺️</div><div><b>Wieś (bez minigry)</b><span>Od razu na mapie, na jednorazowym zapisie.</span></div></a>
+  <a class="card" href="index.html?dev=1"><div class="ico">🛠️</div><div><b>Panel deweloperski</b><span>F2: miejsca, postaci, gry, teleport.</span></div></a>
+  <a class="card" href="index.html"><div class="ico">🏠</div><div><b>Normalna gra</b><span>Ekran startowy i twój prawdziwy zapis.</span></div></a>
+</main>
+<footer>Esc w grze wraca do menu planszy. Dodatkowy parametr <code>&amp;lobby=1</code> otwiera samo menu planszy zamiast startu.</footer>
+</body>
+</html>

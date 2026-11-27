@@ -1,0 +1,20 @@
+{
+ "cell": 32,
+ "dirs": [
+  "up",
+  "left",
+  "down",
+  "right"
+ ],
+ "frames": 2,
+ "columns": "frame * 4 + dir",
+ "rows": [
+  "p0",
+  "p1",
+  "basic",
+  "fast",
+  "power",
+  "armor"
+ ],
+ "source": "gen/stodola/vehicles_src.png (GPT Image, 2026-10-18)"
+}

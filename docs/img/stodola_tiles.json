@@ -1,0 +1,30 @@
+{
+ "tiles": {
+  "cell": 16,
+  "row": [
+   "bale",
+   "stone",
+   "water0",
+   "water1",
+   "wheat",
+   "ice",
+   "soil",
+   "potato"
+  ]
+ },
+ "objects": {
+  "cell": 32,
+  "row": [
+   "barn",
+   "barn_dead",
+   "explosion",
+   "star",
+   "helmet",
+   "clock",
+   "shovel",
+   "grenade",
+   "life"
+  ]
+ },
+ "source": "gen/stodola/terrain_src.png + objects_src.png (GPT Image, 2026-10-18)"
+}

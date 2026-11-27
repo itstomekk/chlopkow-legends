@@ -117,7 +117,8 @@ window.addEventListener('ark-ready', () => {
     return r;
   };
   const recOn = def => def.records !== false;   // false: the board keeps no records at all (see the header)
-  const typesOf = def => (recOn(def) ? ['human', 'avg', 'cpu', 'off'] : ['human', 'cpu', 'off']);
+  const typesOf = def => (def.types ? def.types.slice() : recOn(def) ? ['human', 'avg', 'cpu', 'off'] : ['human', 'cpu', 'off']);   // def.types: a board without computer players
+  const nSlots = def => def.slotCount || 4;   // def.slotCount: fewer than four lobby rows (e.g. a 1-2 player co-op board)
   const better = (def, a, b) => def.score.lower ? a < b : a > b;
   const medalFor = (def, v) => { let m = 0; def.score.medals.forEach((th, i) => { if (def.score.lower ? v <= th : v >= th) m = i + 1; }); return m; };
   /* ================================================================== global scores (docs/js/scores.js -> cloud/api, Cloudflare) */
@@ -213,7 +214,7 @@ window.addEventListener('ark-ready', () => {
       const n = +p.ctrl.slice(3) - 1, gp = pads && pads[n]; if (!gp) continue;
       const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0;
       const ay = gp.axes[1] || 0;
-      const st = { left: b(4) || b(6) || b(14) || ax < -.6, right: b(5) || b(7) || b(15) || ax > .6, up: b(12) || ay < -.6, down: b(13) || ay > .6 }, prev = padPrev[n] || {};
+      const st = { left: b(4) || b(6) || b(14) || ax < -.6, right: b(5) || b(7) || b(15) || ax > .6, up: b(12) || ay < -.6, down: b(13) || ay > .6, fire: b(0) || b(1) || b(2) }, prev = padPrev[n] || {};
       for (const a of ui.def.actions) if (st[a] && !prev[a]) events.push({ slot: p.slot, action: a });
       padPrev[n] = st;
     }
@@ -240,11 +241,12 @@ window.addEventListener('ark-ready', () => {
     ];
     if (def.slotOption) d.forEach((s, i) => { s[def.slotOption.key] = def.slotOption.defaults[i]; });
     if (def.pointer && window.matchMedia && matchMedia('(pointer: coarse)').matches) d[0].ctrl = 'touch';   // phones and tablets: drag
-    return d;
+    if (def.slotDefaults) d.forEach((s, i) => Object.assign(s, def.slotDefaults[i] || {}));
+    return d.slice(0, nSlots(def));
   }
   function loadSlots(def) {
     const d = defaultSlots(def), saved = readLS(slotsKey(def), null), ids = roster().map(r => r.id), schemes = schemeList(def);
-    if (!Array.isArray(saved) || saved.length !== 4) return d;
+    if (!Array.isArray(saved) || saved.length !== nSlots(def)) return d;
     const so = def.slotOption;
     return saved.map((s, i) => {
       const r = {
@@ -487,9 +489,9 @@ window.addEventListener('ark-ready', () => {
   function drawRanking(c) {   // boards without records: who won and what share each team ended with, nothing else
     const def = run.def, rows = run.results, bw = 600, rh = 40, bh = 96 + rows.length * rh, bx = (W - bw) / 2, by = Math.max(14, (H - bh) / 2);
     c.fillStyle = 'rgba(8,12,40,.92)'; c.fillRect(bx, by, bw, bh); c.strokeStyle = '#ffd21f'; c.lineWidth = 2; c.strokeRect(bx, by, bw, bh);
-    const w = rows[0] && rows[0].score != null ? rows[0].player : null;
-    c.textAlign = 'center'; c.font = '20px PixelifySans'; c.fillStyle = w && !w.cpu ? '#7cff6b' : '#ffd21f';
-    c.fillText(w ? `${T.wins} ${w.name}${w.cpu && !w.avg ? ' (CPU)' : ''}` : T.dnf, W / 2, by + 32);
+    const w = rows[0] && rows[0].score != null ? rows[0].player : null, own = def.resultTitle ? def.resultTitle(PL, rows) : null;   // def.resultTitle: co-op boards name the outcome, not a winner
+    c.textAlign = 'center'; c.font = '20px PixelifySans'; c.fillStyle = own ? own[1] : w && !w.cpu ? '#7cff6b' : '#ffd21f';
+    c.fillText(own ? own[0] : w ? `${T.wins} ${w.name}${w.cpu && !w.avg ? ' (CPU)' : ''}` : T.dnf, W / 2, by + 32);
     rows.forEach((r, i) => {
       const y = by + 74 + i * rh, p = r.player, col = r.col || p.color;
       c.fillStyle = 'rgba(255,255,255,.05)'; if (i % 2) c.fillRect(bx + 10, y - 22, bw - 20, rh);
@@ -509,9 +511,9 @@ window.addEventListener('ark-ready', () => {
     const top = (useG ? g.best : topList(def)).slice(0, 5);
     const bh = 112 + rows.length * rh + (top.length ? 26 + top.length * 16 + (useG ? 16 : 0) : 0), bx = (W - bw) / 2, by = Math.max(14, (H - bh) / 2);
     c.fillStyle = 'rgba(8,12,40,.92)'; c.fillRect(bx, by, bw, bh); c.strokeStyle = '#ffd21f'; c.lineWidth = 2; c.strokeRect(bx, by, bw, bh);
-    const w = rows[0] && rows[0].score != null ? rows[0].player : null;
-    c.textAlign = 'center'; c.font = '20px PixelifySans'; c.fillStyle = w && !w.cpu ? '#7cff6b' : '#ffd21f';
-    c.fillText(w ? `${T.wins} ${w.name}${w.cpu && !w.avg ? ' (CPU)' : ''}` : T.dnf, W / 2, by + 32);
+    const w = rows[0] && rows[0].score != null ? rows[0].player : null, own = def.resultTitle ? def.resultTitle(PL, rows) : null;   // def.resultTitle: co-op boards name the outcome, not a winner
+    c.textAlign = 'center'; c.font = '20px PixelifySans'; c.fillStyle = own ? own[1] : w && !w.cpu ? '#7cff6b' : '#ffd21f';
+    c.fillText(own ? own[0] : w ? `${T.wins} ${w.name}${w.cpu && !w.avg ? ' (CPU)' : ''}` : T.dnf, W / 2, by + 32);
     rows.forEach((r, i) => {
       const y = by + 72 + i * rh, p = r.player;
       c.fillStyle = 'rgba(255,255,255,.05)'; if (i % 2) c.fillRect(bx + 10, y - 20, bw - 20, rh);
