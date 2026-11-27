@@ -1,5 +1,14 @@
 # PLAN — Arek w Chłopkowie
 
+## Current local feedback worktree (2026-10-18)
+
+This copy is `feat/games-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie-games-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
+
+- [x] Sprint camera and all twelve Liquid War maps are implemented and independently verified. The camera anchors the rear human, including idle/slow play and CPUs already finished; distant players keep edge markers. The generator opens terrain walls and widens team routes to at least seven cells while keeping one connected region and leaving village map/collision PNGs unchanged.
+- [x] `liquid_open_maps_test.py`, `sprint_camera_test.py`, `sprint_board_test.py` and `liquid_board_test.py` passed. Liquid War measured 8000 fighters, 2.29 ms average tick, 2.80 ms p95. New tests are registered in `test/run_all.py`.
+- [x] Serve the verified builds through the local hub `http://127.0.0.1:8826/`; all 14 launcher links and exact served feedback bytes verified.
+- [ ] Await Tomek's hands-on playtest. Integration/publication requires a separate explicit request. No commit, push, merge or deploy performed.
+
 ## Last completed phase: audit, bigger map, minigame overhaul (2026-09-27)
 - [x] Audit code and repo; fix the skeet stub, the Sołtys/signboard clash, missing bridges and the boxed-in spawn (details in HANDOFF.md)
 - [x] Map enlarged to 3897×2698 px via `osm/geo.py`; all hand-placed spots converted with `legacy_i()`

@@ -19,12 +19,22 @@ with the cell size so a thin fence still closes a gap at coarse zoom). A level m
   * four start areas (anchors) are picked in open space far from each other,
   * the open share must be inside OPEN_MIN..OPEN_MAX (no near-empty or near-solid level): the build
     fails loudly otherwise.
+Opening up (2026-10-18, Tomek: the maps were too closed). Houses, walls and fences of the collision mask are kept; what made the
+levels closed is that the terrain classes (crop fields, forest) became 30-50 % of the grid as huge wall slabs, and that the
+start areas were only joined by 1-3 cell lanes squeezed between a fence, a house and such a slab. So, per level:
+  * the terrain-class walls are eroded from their edges (field/forest slabs get a walkable rim, thin strips vanish) until the
+    open share has grown by OPEN_GAIN (at most to OPEN_CAP, at most MAX_SHRINK cells); collision walls are never eroded,
+  * after the start areas are picked, the widest route between them is widened to GATE_CLEAR cells of free space on both
+    sides (a gate of 2*GATE_CLEAR-1 cells) by carving squares at the narrow spots of that route only. Buildings (tall obstacles) are
+    not carved, except for an alley of at most TALL_BUDGET of their cells when nothing else makes the gate wide enough.
+The openness numbers of every level (share, narrow share, gate width, collision walls kept) are written into the data file and
+re-measured by test/liquid_open_maps_test.py.
 The rows are run-length encoded (see encode()): the file stays small and docs/js/boards/liquid.js
 decodes it lazily. Run it again after the village map changes; test/liquid_board_test.py checks the
 file against map.json and the mask. Original Liquid War maps/graphics are NOT used (GPL): only this
 project's own map data.
 """
-import json, math, os, sys
+import heapq, json, math, os, sys
 from collections import deque
 import numpy as np
 from PIL import Image
@@ -36,6 +46,11 @@ OPEN_MIN, OPEN_MAX = .35, .92      # share of open cells in the whole grid (enfo
 MIN_SEP = 64                        # start areas are at least this many cells apart (straight line) ...
 MIN_WALK = 60                       # ... and this many steps apart by walking around the walls
 MIN_CLEAR = 4                       # a start area has a free (2*MIN_CLEAR-1) square around it: never inside a tiny pocket
+OPEN_GAIN = .10                     # terrain walls are eroded until the open share grew by this much (or OPEN_CAP / MAX_SHRINK is reached)
+OPEN_CAP = .80
+MAX_SHRINK = 12                     # cells
+TALL_BUDGET = .15                   # if the gate is still tighter than GATE_CLEAR, up to this share of the building cells may be opened too (an alley between two houses)
+GATE_CLEAR = 4                      # the widest route between any two start areas has >= this many free cells to the nearest wall (a gate 2*GATE_CLEAR-1 wide)
 
 # Each level: id, PL name, EN name, zoom label, centre (world px: `center`, a POI key from map.json, or `poi_xy` = a map.json
 # entry with x/y), cell size in world px (1 cell = cell x cell map pixels), wall threshold (share of blocked pixels), optional layers.
@@ -93,7 +108,7 @@ def pick_anchors(open_):
         for fx, fy in zones:
             tx, ty = fx * GW, fy * GH; best = None
             for x, y in zip(xs, ys):
-                if clear[y, x] < MIN_CLEAR or any((x - ax) ** 2 + (y - ay) ** 2 < MIN_SEP ** 2 for ax, ay in out): continue
+                if clear[y, x] < MIN_CLEAR or any((x - ax) ** 2 + (y - ay) ** 2 < MIN_SEP ** 2 or max(abs(x - ax), abs(y - ay)) < MIN_WALK for ax, ay in out): continue
                 d = math.hypot(x - tx, y - ty)
                 if d > radius: continue
                 s = min(int(clear[y, x]), 9) * 5 - d * .4
@@ -120,6 +135,73 @@ def walk_dist(open_, src):
 def min_walk(open_, anchors):
     ds = [walk_dist(open_, tuple(a)) for a in anchors]
     return min(int(ds[i][anchors[j][1], anchors[j][0]]) for i in range(len(anchors)) for j in range(i + 1, len(anchors)))
+
+
+def shift_reduce(a, r, fn, fill):
+    """Combine every cell with all cells of its (2r+1)x(2r+1) square (fn = np.logical_and / np.logical_or); outside the grid counts as `fill`."""
+    h, w = a.shape; p = np.pad(a, r, constant_values=fill); out = None
+    for dy in range(2 * r + 1):
+        for dx in range(2 * r + 1):
+            sq = p[dy:dy + h, dx:dx + w]; out = sq.copy() if out is None else fn(out, sq)
+    return out
+
+
+def narrow_share(open_, r=2):
+    """Share of open cells that are NOT part of any free (2r+1)x(2r+1) square: lanes narrower than 2r+1 = 5 cells, pockets, rims."""
+    covered = shift_reduce(shift_reduce(open_, r, np.logical_and, False), r, np.logical_or, False) & open_
+    return 1 - covered.sum() / open_.sum()
+
+
+def widest_paths(open_, clear, src):
+    """Widest-path tree from src under the game's movement rule: per cell the best 'smallest clearance on the way' and its parent cell."""
+    n = GH * GW; op = open_.ravel().tolist(); cl = clear.ravel().tolist()
+    s = src[1] * GW + src[0]; best = [-1] * n; par = [-1] * n; best[s] = cl[s]; heap = [(-cl[s], s)]
+    steps = [(dx + dy * GW, dx, dy) for dx, dy in DIRS]
+    while heap:
+        b, c = heapq.heappop(heap); b = -b
+        if b < best[c]: continue
+        for off, dx, dy in steps:
+            nc = c + off
+            if not op[nc]: continue
+            if dx and dy and not (op[c + dx] and op[c + dy * GW]): continue
+            nb = cl[nc] if cl[nc] < b else b
+            if nb > best[nc]: best[nc] = nb; par[nc] = c; heapq.heappush(heap, (-nb, nc))
+    return best, par
+
+
+def gate_clearance(open_, anchors, clear=None):
+    """Free cells to the nearest wall on the WIDEST route between the start areas, worst pair (a route 2*c-1 cells wide). Since the best
+    route between two areas is at least as wide as the narrower of their routes to a common third one, the worst pair is found from
+    start area 0 alone."""
+    clear = clearance(open_, cap=24) if clear is None else clear
+    best, _ = widest_paths(open_, clear, tuple(anchors[0]))
+    return min(best[y * GW + x] for x, y in anchors[1:])
+
+
+def carve_gates(open_, anchors, target=GATE_CLEAR, protect=None):
+    """Widen the widest route from start area 0 to every other one until it keeps `target` cells of free space on both sides: a
+    (2*target-1) square is cleared around each route cell that is tighter than that. Only walls on the route itself are touched, and
+    never the `protect` cells (tall buildings). Returns the opened copy and the number of cells carved."""
+    out = open_.copy(); h = target - 1
+    inner = np.zeros(open_.shape, bool); inner[target:GH - target, target:GW - target] = True   # a route hugging the grid border can never get wider: search inside
+    for _ in range(8):
+        clear = clearance(out, cap=target + 1); bi, pi = widest_paths(out & inner, clear, tuple(anchors[0])); full = None; tight = set()
+        for x, y in anchors[1:]:
+            c = y * GW + x; par = pi
+            if bi[c] < 0:                                        # only reachable along the border: take the plain widest route
+                if full is None: full = widest_paths(out, clear, tuple(anchors[0]))[1]
+                par = full
+            while c >= 0:
+                if clear[c // GW, c % GW] < target: tight.add(c)
+                c = par[c]
+        if not tight: break
+        before = int(out.sum())
+        for c in tight:
+            y, x = divmod(c, GW)
+            out[max(1, y - h):min(GH - 1, y + h + 1), max(1, x - h):min(GW - 1, x + h + 1)] = True
+        if protect is not None: out &= open_ | ~protect
+        if int(out.sum()) == before: break      # nothing more can be carved without touching a protected building
+    return out, int((out & ~open_).sum())
 
 
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
@@ -180,7 +262,9 @@ def grow(wall, n):
     return wall
 
 
-def walls(level, collide, terrain, x0, y0, objects=None):
+def wall_layers(level, collide, terrain, x0, y0, objects=None):
+    """(collision walls, terrain-class walls) of a level's window, before any clean-up. Collision walls = houses, walls, fences (+ drawn
+    objects when the level asks for them); terrain walls = the level's forest / field / track classes."""
     k = level['cell']
     sub = collide[y0:y0 + GH * k, x0:x0 + GW * k] > 64
     frac = sub.reshape(GH, k, GW, k).mean(axis=(1, 3))
@@ -192,10 +276,35 @@ def walls(level, collide, terrain, x0, y0, objects=None):
     if 'objects' in level.get('layers', []):               # trees, graves, props, buildings drawn in map_objects.png (alpha > 128)
         a = np.array(objects.crop((x0, y0, x0 + GW * k, y0 + GH * k)).getchannel('A')) > 128
         wall |= a.reshape(GH, k, GW, k).mean(axis=(1, 3)) >= level.get('othr', .35)
+    terr = np.zeros((GH, GW), bool)
     for name in [n for n in level.get('layers', []) if n in TERRAIN_WALL]:
         share = (tw == TERRAIN_WALL[name]).reshape(GH, k, GW, k).mean(axis=(1, 3))
-        wall |= share >= level.get('tthr', .5)
-    return despeckle(wall, level.get('speck', 6))
+        terr |= share >= level.get('tthr', .5)
+    return wall, terr
+
+
+def tall_walls(level, collide, x0, y0):
+    """Cells of tall obstacles only (mask value 255: houses, solid walls). Gates are never carved through these: the buildings of the
+    village stay; low obstacles (128: fences, bank samples) and terrain-class slabs may be opened."""
+    k = level['cell']
+    frac = (collide[y0:y0 + GH * k, x0:x0 + GW * k] == 255).reshape(GH, k, GW, k).mean(axis=(1, 3))
+    return grow(frac >= level['thr'], level.get('grow', 0))
+
+
+def erode(wall, n):
+    """Shrink walls by n cells (8-neighbourhood); the window edge counts as wall, so slabs touching it stay solid up to it."""
+    for _ in range(n):
+        p = np.pad(wall, 1, constant_values=True); w = wall
+        for dy in range(3):
+            for dx in range(3): w = w & p[dy:dy + wall.shape[0], dx:dx + wall.shape[1]]
+        wall = w
+    return wall
+
+
+def walls(level, collide, terrain, x0, y0, objects=None, shrink=0):
+    """All wall cells of a level. shrink = how many cells the terrain-class walls are eroded (0 = the original closed layout)."""
+    cw, tw = wall_layers(level, collide, terrain, x0, y0, objects)
+    return despeckle(cw | erode(tw, shrink), level.get('speck', 6))
 
 
 def despeckle(wall, n):
@@ -215,20 +324,41 @@ def despeckle(wall, n):
     return wall
 
 
-def build(level, collide, terrain, mp, poi, objects=None):
-    x0, y0, cx, cy = window(level, mp, poi, collide.shape)
-    open_ = ~walls(level, collide, terrain, x0, y0, objects)
-    open_[0, :] = open_[-1, :] = open_[:, 0] = open_[:, -1] = False
+def keep_main(open_):
+    """Forced wall border, then only the largest connected region stays open."""
+    open_ = open_.copy(); open_[0, :] = open_[-1, :] = open_[:, 0] = open_[:, -1] = False
     lab, sizes = components(open_)
     main = int(np.argmax(sizes[1:])) + 1 if len(sizes) > 1 else 0
-    open_ = lab == main
+    return lab == main
+
+
+def build(level, collide, terrain, mp, poi, objects=None):
+    x0, y0, cx, cy = window(level, mp, poi, collide.shape)
+    cw, tw = wall_layers(level, collide, terrain, x0, y0, objects)
+    speck = level.get('speck', 6)
+    old_wall = despeckle(cw | tw, speck)
+    closed = keep_main(~old_wall)                                   # the first, closed layout: baseline of the openness numbers
+    anchors = pick_anchors(closed)                                  # start areas stay where the closed layout put them: only the space around them opens
+    if anchors is None: raise SystemExit(f"level {level['id']}: no room for four start areas")
+    keep = tall_walls(level, collide, x0, y0) & old_wall            # buildings and solid walls that were there stay there
+    goal = min(OPEN_CAP, closed.mean() + OPEN_GAIN); shrink, open_ = 0, closed
+    while open_.mean() < goal and shrink < MAX_SHRINK and tw.any():
+        shrink += 1; open_ = keep_main(~(despeckle(cw | erode(tw, shrink), speck) | keep))
+    open_, carved = carve_gates(open_, anchors, protect=keep)
+    if gate_clearance(open_, anchors) < GATE_CLEAR:                 # buildings block the last tight spot: open an alley, within a budget
+        wide, more = carve_gates(open_, anchors)
+        if (wide & keep).sum() <= TALL_BUDGET * keep.sum() and gate_clearance(wide, anchors) > gate_clearance(open_, anchors): open_, carved = wide, carved + more
+    open_ = keep_main(~despeckle(~open_, speck))                    # stubs the erosion and the squares leave behind (under SPECK cells) open up too
+    open_ = keep_main(open_)                                        # a carved square can leave a pocket behind a protected building: pockets close again
+    assert all(open_[y, x] for x, y in anchors), 'start areas must stay in the open region'
     share = open_.mean()
     if not OPEN_MIN <= share <= OPEN_MAX: raise SystemExit(f"level {level['id']}: open share {share:.0%} outside {OPEN_MIN:.0%}..{OPEN_MAX:.0%} (change the window or threshold)")
-    anchors = pick_anchors(open_)
-    if anchors is None: raise SystemExit(f"level {level['id']}: no room for four start areas")
     if min_walk(open_, anchors) < MIN_WALK: raise SystemExit(f"level {level['id']}: start areas are closer than {MIN_WALK} steps by walking")
+    openness = dict(open_before=int(closed.sum()), share=round(float(share), 4), narrow=round(float(narrow_share(open_)), 4), gate=int(gate_clearance(open_, anchors)),
+                    gate_before=int(gate_clearance(closed, anchors)), shrink=shrink, carved=carved, walls_kept=round(float((~open_)[cw].mean()), 4),
+                    tall_kept=round(float((~open_)[keep].mean()), 4) if keep.any() else 1.0)
     return dict(id=level['id'], name=dict(pl=level['pl'], en=level['en']), zoom=level['zoom'], cell=level['cell'], origin=[x0, y0], center=[cx, cy],
-                layers=['collide'] + level.get('layers', []), thr=level['thr'], open=int(open_.sum()), anchors=anchors, rle=encode(open_)), open_
+                layers=['collide'] + level.get('layers', []), thr=level['thr'], open=int(open_.sum()), anchors=anchors, openness=openness, rle=encode(open_)), open_
 
 
 def main():
@@ -247,8 +377,10 @@ def main():
             raise
         levels.append(l); masks.append(o)
         assert (decode(l['rle']) == o).all(), 'RLE round trip'
-        print(f"{l['id']:9s} cell {l['cell']:2d} px  origin {l['origin']}  open {l['open']:5d}/{GW * GH} ({o.mean():.0%})  anchors {l['anchors']}")
+        q = l['openness']
+        print(f"{l['id']:9s} cell {l['cell']:2d} px  open {q['open_before'] / (GW * GH):.0%} -> {o.mean():.0%}  gate {2 * q['gate_before'] - 1}->{2 * q['gate'] - 1} cells  narrow {q['narrow']:.1%}  shrink {q['shrink']}  carved {q['carved']}  walls kept {q['walls_kept']:.1%} (buildings {q['tall_kept']:.1%})  anchors {l['anchors']}")
     doc = dict(version=2, generator='gen/build_liquid_maps.py', grid=dict(w=GW, h=GH), open_bounds=[OPEN_MIN, OPEN_MAX], min_sep=MIN_SEP, min_walk=MIN_WALK, min_clear=MIN_CLEAR,
+               opening=dict(gain=OPEN_GAIN, cap=OPEN_CAP, max_shrink=MAX_SHRINK, gate_clear=GATE_CLEAR, tall_budget=TALL_BUDGET),
                source=dict(w=m['w'], h=m['h'], bbox=m['bbox'], scale=m['scale'], mask='img/map_collide.png: >64 = wall; terrain layers: img/map_terrain.png 220 forest, 160 field, 100 track'), levels=levels)
     out = os.path.join(ROOT, 'docs/data/liquid-maps.json')
     with open(out, 'w', encoding='utf-8', newline='\n') as f: json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))

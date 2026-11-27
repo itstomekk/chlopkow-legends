@@ -21,6 +21,7 @@
   const VMAX = 11;                  // m/s cap (~9.6 s best)
   const STUMBLE_T = .22, STUMBLE_K = .7, PENALTY = 2, DNF_T = 45;
   const SCALE = .8;
+  const CAM_PAD = 24;               // px of air between a human's sprite and the screen edge
   let BG = { src: null, img: null, road: null };
   // Find the asphalt band in the road art: low-saturation grey rows in the lower half, measured on the first
   // ~2000 px. Returns [top, bottom] as fractions of the image height, or null to use the stage's ground line.
@@ -122,6 +123,25 @@
       const lead = Math.min(DIST + 6, Math.max(...R.map(r => r.d)));
       const target = Math.max(0, Math.min(lead * MPX + X0 - W * .62, (DIST + 5) * MPX + X0 - W * .8));
       cam += (target - cam) * Math.min(1, dt * 6);
+      // The camera follows the leader, but a person playing is never allowed to leave the screen (a slow or idle
+      // human used to be scrolled off the left edge by faster CPUs). Hard limits, so the smoothing cannot lag past them.
+      const b = humanView();
+      if (b) cam = Math.min(b.hi, Math.max(Math.min(b.lo, b.hi), cam));
+      cam = Math.max(0, Math.min(cam, (DIST + 5) * MPX + X0 - W * .8));   // world ends: start line side and the finish side
+    }
+    // Camera range that keeps the humans on screen, from the character sheet's own frame boxes (feet anchor ax/ay).
+    // Humans still racing count; once all have finished or given up, the finished ones are kept through their run-out.
+    // If they are further apart than the screen, the REAR human is the anchor (the one the others left behind) and the
+    // rest get the edge markers drawn in drawRunners().
+    function reach(r) {
+      const m = (api.atlas(r.p.atlas) || {}).meta, fr = m && m.frames ? Object.values(m.frames) : [], s = ((m && m.scale) || .5) * SCALE;
+      return fr.length ? { l: Math.max(...fr.map(f => f.ax)) * s + CAM_PAD, r: Math.max(...fr.map(f => f.w - f.ax)) * s + CAM_PAD } : { l: 60, r: 60 };
+    }
+    function humanView() {
+      const live = R.filter(h => !h.p.cpu && h.finish === null && !h.dnf), who = live.length ? live : R.filter(h => !h.p.cpu);
+      if (!who.length) return null;
+      const rear = who.reduce((a, h) => (h.d < a.d ? h : a));
+      return { anchor: rear.p.slot, hi: X0 + rear.d * MPX - reach(rear).l, lo: Math.max(...who.map(h => X0 + h.d * MPX + reach(h).r - W)) };
     }
     const humansDone = () => R.filter(r => !r.p.cpu).every(r => r.finish !== null || r.dnf);
     let humansDoneAt = null;
@@ -238,7 +258,7 @@
     function draw(c, phase, t) { drawBackground(c); drawTrack(c); drawRunners(c, phase); drawHud(c, phase, t); }
     function go() { time = 0; sfx('gun'); }
     function debug() {
-      return { countLen, time, cam, road: BG.road, feet: [0, 1, 2, 3].map(footY), runners: R.map(r => ({ slot: r.p.slot, cpu: r.p.cpu, name: r.p.name, d: r.d, v: r.v, strides: r.strides, last: r.last,
+      return { countLen, time, cam, view: { x0: X0, mpx: MPX, dist: DIST }, anchor: (humanView() || {}).anchor, road: BG.road, feet: [0, 1, 2, 3].map(footY), runners: R.map(r => ({ slot: r.p.slot, cpu: r.p.cpu, name: r.p.name, d: r.d, v: r.v, strides: r.strides, last: r.last,
         stumble: r.stumble, falseStarts: r.fs, penalty: r.penalty, finish: r.finish, dnf: !!r.dnf, target: r.target || null, replay: !!r.trace, splits: r.splits.slice() })) };
     }
     return { countLen, update, go, finished, results, draw, debug };

@@ -87,10 +87,13 @@ for l in lm["levels"]:
     check(op.sum() * 0.28 / 4 >= 400, f"{l['id']}: room for four armies ({int(op.sum())} open cells)")
     x0, y0 = l["origin"]; k = l["cell"]
     check(0 <= x0 and 0 <= y0 and x0 + GW * k <= mp["w"] and y0 + GH * k <= mp["h"], f"{l['id']}: crop window lies inside the village map")
-    # the walls really come from the map: re-run the generator's own wall step and compare. Every open cell of the file must be open
-    # there too (the file only additionally closes islands, the border and pockets).
-    wall = GEN.walls(dict(cell=k, thr=l["thr"], layers=[n for n in l["layers"] if n != "collide"]), collide, terrain, x0, y0)
-    check(not (op & wall).any(), f"{l['id']}: no open cell lies on a wall of the map layers {l['layers']}")
+    # the walls really come from the map: re-run the generator's own wall step (the closed layout, shrink 0). Since the 2026-10-18 opening-up
+    # (test/liquid_open_maps_test.py) the field / forest slabs are eroded and gates are carved, so open cells may lie on the closed
+    # layout's terrain slabs and fences; buildings and solid walls (mask 255) stay walls except for a small alley budget.
+    lvl = dict(cell=k, thr=l["thr"], layers=[n for n in l["layers"] if n != "collide"])
+    wall = GEN.walls(lvl, collide, terrain, x0, y0)
+    tall = GEN.tall_walls(lvl, collide, x0, y0) & wall
+    check((op & tall).sum() <= GEN.TALL_BUDGET * tall.sum() and (op & wall).sum() > 0, f"{l['id']}: only {(op & tall).sum()} of {tall.sum()} building cells of the map were opened ({l['layers']} slabs and fences opened {(op & wall).sum() - (op & tall).sum()})")
     sub = collide[y0:y0 + GH * k, x0:x0 + GW * k] > 64
     frac = sub.reshape(GH, k, GW, k).mean(axis=(1, 3))
     check(frac[op].mean() < .12, f"{l['id']}: open cells are free in map_collide.png (mean blocked {frac[op].mean():.3f})")
