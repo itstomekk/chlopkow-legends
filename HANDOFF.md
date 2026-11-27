@@ -68,8 +68,8 @@ Last updated: 2026-09-28 (music added; before that: audit + bigger map + minigam
 `_archive/2026-09-27_HANDOFF-before-audit.md`.
 
 ## Where things are
-- **Live:** https://itstomekk.github.io/arek-w-chlopkowie/ (GitHub Pages from `main:/docs`; every push to `main` redeploys in about 1 minute; browsers cache for 10 minutes).
-- **Repo:** https://github.com/itstomekk/arek-w-chlopkowie (public)
+- **Live:** https://itstomekk.github.io/chlopkow-legends/ (old addresses: `chlopkow-bolonia` redirects here; `arek-w-chlopkowie` is an archived private repo with no Pages) (GitHub Pages from `main:/docs`; every push to `main` redeploys in about 1 minute; browsers cache for 10 minutes).
+- **Repo:** https://github.com/itstomekk/chlopkow-legends (public)
 - **Local:** `C:\Users\Lenovo\Hermes\projects\games\chlopkow-legends\`
 - **Local server:** `python -m http.server 8765 --directory docs`. The VibeTV project's `.claude/launch.json` has an `arek-game` entry.
 - **Tests:** `python test/run_all.py [URL]` runs all 11 Playwright play-tests. All 11 pass (cloud container, 2026-09-28).
