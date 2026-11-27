@@ -1,4 +1,4 @@
-/* MUZYKA - procedural 8-bit Polish folk chiptune for Arek w Chłopkowie, plus a rotating Ogg/Opus recording playlist.
+/* MUZYKA - procedural 8-bit Polish folk chiptune for Chłopków Legends, plus a rotating Ogg/Opus recording playlist.
    Procedural tracks are synthesised live with WebAudio (NES-style pulse leads, triangle bass, noise drums, a bagpipe drone).
    The entrance screen plays the printed Polka Dziadek alone; village and field share one "default" zone that
    plays the recorded playlist at random. Church, cemetery, forest, shop, barn and minigames keep the procedural tracks.

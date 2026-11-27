@@ -1,4 +1,4 @@
-"""Record a trailer of the whole game: Polonia splash, title, village walk, map, church, a minigame, then BIJATYKA.
+"""Record a trailer of the whole game: Legends splash, title, village walk, map, church, a minigame, then BIJATYKA.
 
 Run: python gen/brawl/record_trailer.py URL OUT_DIR
 Writes OUT_DIR/trailer.webm and OUT_DIR/marks.json (seconds from the start of the video for each scene).

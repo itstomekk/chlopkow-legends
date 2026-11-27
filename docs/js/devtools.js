@@ -1,4 +1,4 @@
-/* DEVTOOLS — quick test access for Chłopków Bolonia. Inert unless one of these URL params is present:
+/* DEVTOOLS — quick test access for Chłopków Legends. Inert unless one of these URL params is present:
      ?dev=1            dev panel (F2 or the DEV badge): searchable places / districts / NPCs / minigames / interiors,
                        click = teleport (minigames start); click on the minimap / M-map teleports. Implies a throwaway save.
      ?play=<id>        start straight in the world and launch a minigame (pig dogs skeet ducks mowing brawl, every board

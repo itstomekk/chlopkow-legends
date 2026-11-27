@@ -1,4 +1,4 @@
-"""Local server for the Chłopków Bolonia map editor.
+"""Local server for the Chłopków Legends map editor.
 
     python editor/server.py            # http://127.0.0.1:8770/
     python editor/server.py --port 8771

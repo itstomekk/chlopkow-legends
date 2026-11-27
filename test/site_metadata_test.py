@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "docs" / "index.html"
-TITLE = "CHŁOPKÓW POLONIA"
-DESCRIPTION = "CHŁOPKÓW POLONIA - pikselowa przygoda przez prawdziwą wieś."
+TITLE = "CHŁOPKÓW LEGENDS"
+DESCRIPTION = "CHŁOPKÓW LEGENDS - sokole sekrety"
 REQUIRED_SCRIPTS = {"js/chat.js", "js/world-life.js", "js/cemetery-art.js"}
 
 
@@ -50,14 +50,14 @@ assert parser.meta["description"] == DESCRIPTION
 assert parser.meta["og:title"] == TITLE
 assert parser.meta["og:description"] == DESCRIPTION
 assert parser.meta["og:type"] == "website"
-assert parser.meta["og:image"] == "img/og-polonia.png"
+assert parser.meta["og:image"] == "img/og-legends.png"
 assert (ROOT / "docs" / parser.meta["og:image"]).is_file()
 assert set(REQUIRED_SCRIPTS).issubset(parser.scripts)
 assert all((ROOT / "docs" / src).is_file() for src in REQUIRED_SCRIPTS)
 
 favicon = next(link for link in parser.links if link.get("rel") == "icon")
 href = favicon["href"]
-assert href == "img/favicon-polonia.png", href
+assert href == "img/favicon-legends.png", href
 assert (ROOT / "docs" / href).is_file()
 
 for key, value in parser.meta.items():

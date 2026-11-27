@@ -1,4 +1,4 @@
-/* Small, non-interactive cemetery dressing for "Arek w Chłopkowie".
+/* Small, non-interactive cemetery dressing for "Chłopków Legends".
    The map already supplies the clearing, graves and approach path. This plugin
    adds only sparse muted details and leaves the map collision/path untouched. */
 'use strict';

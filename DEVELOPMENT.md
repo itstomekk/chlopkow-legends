@@ -1,6 +1,6 @@
 # Development
 
-This document keeps the technical notes for CHŁOPKÓW POLONIA (the repository and its GitHub Pages address keep the older `chlopkow-bolonia` name on purpose). The game runs in a modern browser on desktop or phone. Its game logic is plain JavaScript without a build step. Entering play starts the Nostr arrival log and loads pinned nostr-tools from a CDN, even if the chat panel is minimized. The name form explains that the name and arrival become public.
+This document keeps the technical notes for CHŁOPKÓW LEGENDS (earlier CHŁOPKÓW POLONIA; the repository was renamed from `chlopkow-bolonia`, and the old Pages addresses redirect here). The game runs in a modern browser on desktop or phone. Its game logic is plain JavaScript without a build step. Entering play starts the Nostr arrival log and loads pinned nostr-tools from a CDN, even if the chat panel is minimized. The name form explains that the name and arrival become public.
 
 ## Controls
 
@@ -64,7 +64,7 @@ gen/
   build_npcs.py          ← NPC atlas
   build_frodo.py         ← key and pack Frodo's 8-frame atlas into docs/img/frodo.png
   codex_gen.py / ppq_gen.py ← image-generation helpers (local tooling, need the author's accounts)
-  brand/build_brand_assets.py ← brand sign: cuts gen/brand/emblem-source.png (GPT Image art with the pixel wordmark baked in), writes docs/img/chlopkow-polonia-*.png, the favicon and the share card
+  brand/build_brand_assets.py ← brand sign: cuts gen/brand/emblem-source.png (GPT Image art with the pixel wordmark baked in), writes docs/img/chlopkow-legends-logo.png, the favicon and the share card (plus copies under the old *-polonia* names)
 ```
 
 ### Rebuilding assets
@@ -118,7 +118,7 @@ Automated play-tests use Playwright and headless Chromium. The server must be ru
 
 ```bash
 python test/run_all.py                       # every test below, with a summary
-python test/run_all.py https://itstomekk.github.io/chlopkow-bolonia/   # against the live site
+python test/run_all.py https://itstomekk.github.io/chlopkow-legends/   # against the live site
 ```
 
 `quest_test` (main quest), `jump_test` (river jump), `features_test` (quiz), `minigames_test` (all four games, medals, retry, ghost),
@@ -144,8 +144,8 @@ A *passage* links two places and is data, not code in `game.js`. Everything live
 - **Scale:** 1 m = 2 art pixels. Buildings are enlarged around their centre (up to 2.3×) so they read well next to the characters, the usual RPG compromise. Each one shrinks automatically until it overlaps neither a road nor its neighbours.
 - **Depth:** everything standing on the ground (buildings, trees, bales, apples, NPCs, Arek) is sorted by its baseline every frame, so Arek walks behind houses and in front of trees correctly.
 - **Jumping:** a jump is about 0.5 s long and ignores low collisions. If Arek would land on a fence he glides a bit further; if it's still blocked he hops back to where he took off.
-- **Title sequence:** `drawSplash` runs a clock (`openingT`) that only advances on the title screen: pixel reveal of `img/splash.png` (1.7 s), then the picker and a docked name form, then after 5.2 s the village dims and `img/chlopkow-polonia-logo.png` fades in. The sequence is cosmetic: it never auto-starts the game or steals focus on touch screens, and `prefers-reduced-motion` jumps straight to the final state (`__game.openingStage` exposes `reveal` / `selector` / `emblem` for tests).
-- **Polish text:** dialogue is upper-cased because the Silkscreen pixel font draws lower-case Polish letters too small. The font also has no **Ć** glyph, so `game.js` draws it as a C plus a hand-drawn accent (a `fillText` wrapper).
+- **Title sequence:** `drawSplash` runs a clock (`openingT`) that only advances on the title screen: pixel reveal of `img/splash.png` (1.7 s), then the picker and a docked name form, then after 5.2 s the village dims and `img/chlopkow-legends-logo.png` fades in. The sequence is cosmetic: it never auto-starts the game or steals focus on touch screens, and `prefers-reduced-motion` jumps straight to the final state (`__game.openingStage` exposes `reveal` / `selector` / `emblem` for tests).
+- **Polish text:** the game UI uses Pixelify Sans, which includes every Polish glyph (Ą Ć Ę Ł Ń Ó Ś Ź Ż). The older Silkscreen font and its hand-drawn Ć workaround are gone from the game scripts.
 - **Minigame venues** (track, corral, meadow, shooting range) are drawn by `osm/render_map.py` and exported in `map.json` (`track`, `corral`, `meadow`, `range`).
 - **Resizing the map:** change `BBOX` in `osm/geo.py` and re-run both scripts. The oldest hand-placed spots use `legacy_i()`; user-supplied coordinates from the later 3897×2698 map use `pre_expansion_i()`.
 - **Reachability:** roads and tracks are walkable across the river called Melioranka in-game; garden fences have gates, and `place_items.py` flood-fills from the spawn to check quest items.
@@ -158,7 +158,7 @@ Moved here from the README. Parameters handled by `docs/js/devtools.js` (inert w
 | Parameter | What it does |
 |---|---|
 | `?dev=1` | Dev panel (F2 or the DEV badge): search of places, districts, NPCs, minigames and interiors; click = teleport, a minigame starts. Clicking the minimap or the M map teleports. Throwaway save. |
-| `?play=<id>` | Go straight to the world and a minigame: `pig`, `dogs`, `skeet`, `ducks`, `mowing`, `brawl`, any board from `ARK_BOARDS` (e.g. `sprint`), or `world`. Throwaway save. |
+| `?play=<id>` | Go straight to the world and a minigame: `pig`, `dogs`, `skeet`, `ducks`, `mowing`, `brawl`, any board from `ARK_BOARDS` (e.g. `sprint`, `liquid`), or `world`. Throwaway save. |
 | `?go=<place>` | Teleport by place name, without Polish diacritics (`?go=kosciol`). Real save, like `?x=&y=`. |
 | `?save=real` | With `?dev=1` / `?play=`, use the real save instead of the throwaway one. |
 | `?x=1243&y=901` | Teleport to map coordinates. Takes precedence over `?go`. |
@@ -167,7 +167,7 @@ Moved here from the README. Parameters handled by `docs/js/devtools.js` (inert w
 
 A throwaway save lives only in the tab's memory: the real browser save stays untouched, scores do not go to the global board, and the entry is not announced on Nostr.
 
-The brand sign and wordmark are built by `gen/brand/build_brand_assets.py`; usage rules: [brand guide](https://itstomekk.github.io/chlopkow-bolonia/brand-guidelines.html).
+The brand sign and wordmark are built by `gen/brand/build_brand_assets.py`; usage rules: [brand guide](https://itstomekk.github.io/chlopkow-legends/brand-guidelines.html).
 
 ## Wanted: reference photos
 
@@ -176,5 +176,5 @@ See [PHOTOS-WANTED.md](PHOTOS-WANTED.md). Real photos make the landmarks and cha
 ## Credits and licences
 
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
-- Font: [Silkscreen](https://fonts.google.com/specimen/Silkscreen) by Jason Kottke, SIL Open Font License.
+- Game UI font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font License (`docs/fonts/PixelifySans-OFL.txt`). [Silkscreen](https://fonts.google.com/specimen/Silkscreen) by Jason Kottke (SIL OFL) remains only in the brand guide.
 - Pixel art: generated with GPT Image, then keyed, sliced and composed with the scripts in this repo.

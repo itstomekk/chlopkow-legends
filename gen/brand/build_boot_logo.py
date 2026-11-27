@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "docs" / "img" / "chlopkow-polonia-logo.png"
+SOURCE = ROOT / "docs" / "img" / "chlopkow-legends-logo.png"
 OUTPUT = ROOT / "docs" / "img" / "boot-logo.png"
 
 

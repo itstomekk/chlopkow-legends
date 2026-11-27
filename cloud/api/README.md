@@ -1,6 +1,6 @@
 # chlopkow-api: the game server (Cloudflare)
 
-One Worker + one D1 database for the whole Chłopków Bolonia game. Plan and roadmap: `plans/2026-10-12-game-server.md`.
+One Worker + one D1 database for the whole Chłopków Legends game. Plan and roadmap: `plans/2026-10-12-game-server.md`.
 
 - Live: `https://chlopkow-api.kolotom.workers.dev` (Worker `chlopkow-api`, D1 `chlopkow`, account subdomain `kolotom`, secret `SALT`).
 - Code `src/index.js`, schema `schema.sql`, config `wrangler.jsonc`.

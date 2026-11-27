@@ -26,7 +26,7 @@ async def main():
           const res = performance.getEntriesByType('resource').map(e => e.name);
           return {colors: colors.size, stage: __game.openingStage, scene: __game.scene,
             oldArt: res.some(n => n.includes('/img/splash.png')),
-            crest: res.some(n => n.includes('/img/chlopkow-polonia-logo.png')),
+            crest: res.some(n => /\/img\/chlopkow-(legends|polonia)-logo\.png/.test(n)),
             pixelReveal: window.__openingPixelBlock !== undefined || window.__openingUiAlpha !== undefined,
             overlayGone: getComputedStyle(document.querySelector('#boot-splash')).display === 'none'};
         }""")

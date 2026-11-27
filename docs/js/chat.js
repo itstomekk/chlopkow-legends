@@ -1,5 +1,5 @@
 /*
- * Optional Nostr global chat for Arek w Chłopkowie.
+ * Optional Nostr global chat for Chłopków Legends.
  *
  * Integration (after the game scripts):
  *   <script src="js/chat.js"></script>

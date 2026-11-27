@@ -1,4 +1,4 @@
-/* Global scores client for every Chłopków Bolonia game (server: cloud/api, Cloudflare Worker `chlopkow-api`).
+/* Global scores client for every Chłopków Legends game (server: cloud/api, Cloudflare Worker `chlopkow-api`).
    ARK.scores.board(game)          -> Promise<{ status, best, recent, average, cpu, players }> (cached per game)
    ARK.scores.cached(game)         -> last board or null
    ARK.scores.submit(game, run)    -> Promise<{ ok, rank, rankWeek, percentile, ... } | null>

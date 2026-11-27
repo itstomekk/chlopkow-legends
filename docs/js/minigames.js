@@ -1,4 +1,4 @@
-/* Minigames for "Arek w Chłopkowie" — each started from a coloured flag on the map.
+/* Minigames for "Chłopków Legends" — each started from a coloured flag on the map.
      pig    (Grandpa, corral)          catch Pepa in 30 s; she is fast at first and tires over time
      dogs   (Marcin, south meadow)     collect 6 eggs; dogs growl ("!") before they lunge — jump over them
      skeet  (Michał, PPM range)         shoot a pixel-art target at the range; aim & shoot, 2 barrels

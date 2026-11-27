@@ -1,4 +1,4 @@
-# Map editor — Chłopków Bolonia
+# Map editor — Chłopków Legends
 
 A local tool for correcting the game map by hand: trees, woods, water, collision, positions
 of characters and minigames, and zones (music, animals, people). It runs on your computer

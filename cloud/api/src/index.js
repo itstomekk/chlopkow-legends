@@ -1,4 +1,4 @@
-/* chlopkow-api: one Cloudflare Worker (+ D1 `chlopkow`) for the whole Chłopków Bolonia game.
+/* chlopkow-api: one Cloudflare Worker (+ D1 `chlopkow`) for the whole Chłopków Legends game.
    Today: results, leaderboards and the average-player CPU for every minigame. Later: global chat and
    live presence (Durable Objects) on the same Worker — see plans/2026-10-12-game-server.md.
 

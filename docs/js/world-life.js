@@ -1,4 +1,4 @@
-/* World life for "Arek w Chłopkowie".
+/* World life for "Chłopków Legends".
    Standalone hook plugin: harmless pecking chickens, scruffy wandering dogs and
    two procedurally drawn red vintage hatchbacks. Loaded before game.js. */
 'use strict';

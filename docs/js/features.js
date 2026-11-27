@@ -1,4 +1,4 @@
-/* Quiz o Chłopkowie for "Arek w Chłopkowie": Babcia Irenka, the question markers (village, wayside shrines, jazz barn) and the ABCD quiz modal.
+/* Quiz o Chłopkowie for "Chłopków Legends": Babcia Irenka, the question markers (village, wayside shrines, jazz barn) and the ABCD quiz modal.
    Plugs into game.js through window.ARK.HOOKS (see the comment at HOOKS in game.js). Minigames live in minigames.js.
    State in the save object: Q.halina (0 not met / 1 met / 2 quiz finished), Q.quiz {id: 1 correct | 0 wrong}. */
 'use strict';

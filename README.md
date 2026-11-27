@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/chlopkow-polonia-logo.png" alt="CHŁOPKÓW POLONIA: wiejska tablica z kościołem, wiatrakiem i sokołem" width="560">
+  <img src="docs/img/chlopkow-legends-logo.png" alt="CHŁOPKÓW LEGENDS: wiejska tablica z kościołem, wiatrakiem i sokołem" width="560">
 </p>
 
 <p align="center">
@@ -8,34 +8,37 @@
 </p>
 
 <p align="center">
-  <a href="https://itstomekk.github.io/chlopkow-bolonia/"><b>▶ ZAGRAJ TERAZ</b></a>
+  <a href="https://itstomekk.github.io/chlopkow-legends/"><b>▶ ZAGRAJ TERAZ</b></a>
   &nbsp;·&nbsp;
   <a href="#-jak-możesz-pomóc">🤝 Pomóż</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/itstomekk/chlopkow-bolonia/issues">💡 Zgłoszenia i pomysły</a>
+  <a href="https://github.com/itstomekk/chlopkow-legends/issues">💡 Zgłoszenia i pomysły</a>
   &nbsp;·&nbsp;
   <a href="#-o-chłopkowie">📍 O Chłopkowie</a>
   &nbsp;·&nbsp;
-  <a href="https://itstomekk.github.io/chlopkow-bolonia/brand-guidelines.html">🎨 Księga znaku</a>
+  <a href="https://itstomekk.github.io/chlopkow-legends/brand-guidelines.html">🎨 Księga znaku</a>
   &nbsp;·&nbsp;
   <a href="DEVELOPMENT.md">🛠️ Dla deweloperów</a>
 </p>
 
 <p align="center">
-  <a href="https://itstomekk.github.io/chlopkow-bolonia/"><img src="docs/img/brand/opening-2-picker.jpg" alt="Ekran startowy gry: wybór bohatera i pole „Jak masz na imię?”" width="860"></a>
+  <a href="https://itstomekk.github.io/chlopkow-legends/"><img src="docs/img/brand/opening-2-picker.jpg" alt="Ekran startowy gry: wybór bohatera i pole „Jak masz na imię?”" width="860"></a>
 </p>
 
 ## 👋 Witaj w Chłopkowie
 
 To pikselowa przygoda o wsi, którą najlepiej poznaje się noga po nodze: między domami, kościołem, polami i rzeką Melioranką. Mapa opiera się na danych [OpenStreetMap](https://www.openstreetmap.org/copyright), więc kościół, wiatrak „Koźlak”, cmentarz, boisko i przydrożne kapliczki stoją tam, gdzie stoją naprawdę.
 
-Wybierz bohatera, wpisz imię i ruszaj. Jeśli trafiłeś tu przypadkiem: **[zagraj](https://itstomekk.github.io/chlopkow-bolonia/)**, to kilka minut w przeglądarce. Jeśli znasz Chłopków, **[powiedz nam, czego jeszcze brakuje](https://github.com/itstomekk/chlopkow-bolonia/issues)**. 🧡
+Wybierz bohatera, wpisz imię i ruszaj. Jeśli trafiłeś tu przypadkiem: **[zagraj](https://itstomekk.github.io/chlopkow-legends/)**, to kilka minut w przeglądarce. Jeśli znasz Chłopków, **[powiedz nam, czego jeszcze brakuje](https://github.com/itstomekk/chlopkow-legends/issues)**. 🧡
+
+> [!IMPORTANT]
+> **🧪 Gra jest w fazie alfa.** Da się w nią grać, ale wiele rzeczy jest jeszcze surowych: balans minigier, część grafik, teksty i wydajność na starszych telefonach. Przy większych zmianach zapis może się czasem zresetować. **Zapraszamy do testów!** Uwagi wrzucaj na czacie w grze albo [na GitHubie](https://github.com/itstomekk/chlopkow-legends/issues/new), szczegóły w sekcji [Jak możesz pomóc](#-jak-możesz-pomóc).
 
 ## 🚧 Na jakim etapie jesteśmy
 
-**🟡 Grywalna wersja jest na żywo, a gra wciąż rośnie.** Wszystko z listy poniżej działa teraz pod [adresem gry](https://itstomekk.github.io/chlopkow-bolonia/). Gra nie jest skończona: dochodzą nowe postaci, plansze i miejsca.
+**🟡 Alfa: grywalna wersja jest na żywo, a gra wciąż rośnie.** Wszystko z listy poniżej działa teraz pod [adresem gry](https://itstomekk.github.io/chlopkow-legends/). Gra nie jest skończona: dochodzą nowe postaci, plansze i miejsca.
 
-- **Zmiana nazwy (jeszcze niewdrożona):** obecna nazwa to **CHŁOPKÓW POLONIA**. Wybrana docelowa nazwa to **CHŁOPKÓW LEGENDS**. Adres repozytorium i strony zostaje `chlopkow-bolonia`, żeby linki i zapisy graczy dalej działały.
+- **Nowa nazwa:** gra nazywa się teraz **CHŁOPKÓW LEGENDS** (wcześniej CHŁOPKÓW POLONIA). Stare adresy `chlopkow-bolonia` i `arek-w-chlopkowie` przekierowują tutaj, a zapisy graczy zostają.
 - **Planowany kierunek (jeszcze nie w grze):** główna misja w stylu przygodówki, w której odkrywasz prawdziwe legendy i historię wsi, oraz start z wyborem psa-towarzysza. To plany, bez obiecanego terminu.
 
 ## 🎮 Co tu znajdziesz
@@ -45,7 +48,7 @@ Wybierz bohatera, wpisz imię i ruszaj. Jeśli trafiłeś tu przypadkiem: **[zag
 | 🏡 **Wieś do odkrywania** | Domy, pola, las, rzeka i kapliczki. Wypatruj znaków zapytania, bo za każdym kryje się zagadka. |
 | 👥 **Mieszkańcy i zadania** | Babcia Irenka prowadzi kronikę Chłopkowa, dziadek Zdzisiek ma swoje sprawy, a wioska skrywa małą tajemnicę. |
 | ❓ **Quiz o Chłopkowie** | 13 pytań, każde przypisane do miejsca na mapie. |
-| 🕹️ **Minigry** | Łapanie świnki Pepy, psy i jajka, strzelnica, kaczki, koszenie, **bieg na 100 metrów**, **Wojna Płynów** i **Bijatyka** w stylu Little Fighter 2 (kilka osób na jednym urządzeniu plus rywale z komputera). |
+| 🕹️ **Minigry** | Łapanie świnki Pepy, psy i jajka, strzelnica, kaczki, koszenie, **bieg na 100 metrów**, **Wojna Płynów** i **Bijatyka** w stylu Little Fighter 2: dwunastu zawodników, każdy z własnym specjalnym atakiem, kilka osób na jednym urządzeniu plus rywale z komputera. |
 | 🐕 **Pies towarzysz** | Za bohaterem chodzi pies (Frodo, a z `?dog=wajper` Wajper). |
 | 🎶 **Wieczór na wsi** | W stodole gra jazz. Warto zajrzeć. |
 | 💬 **Wspólny czat** | Opcjonalny czat graczy działa na Nostr. Imię i wejście do gry pojawiają się tam publicznie, o czym gra uprzedza przy starcie. |
@@ -57,6 +60,9 @@ Wybierz bohatera, wpisz imię i ruszaj. Jeśli trafiłeś tu przypadkiem: **[zag
   <tr>
     <td width="50%"><img src=".github/readme/village.jpg" alt="Wieś w grze: kościół, domy, droga i znaki zadań"><br><sub><b>Wieś</b> z kościołem i znakami zadań (<code>!</code> i <code>?</code>).</sub></td>
     <td width="50%"><img src=".github/readme/brawl.jpg" alt="Bijatyka: Arek, Edytka i DJ Renik na poboczu drogi"><br><sub><b>Bijatyka</b>: dwie osoby przy jednym komputerze i rywal z komputera.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src=".github/readme/liquid.jpg" alt="Wojna Płynów: cztery kolory zalewają mapę wsi"><br><sub><b>Wojna Płynów</b>: gnojówka, Melioranka, mleko i oranżada walczą o mapę wsi.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/img/readme/church.jpg" alt="Kościół w Chłopkowie"><br><sub><b>Kościół</b>, serce wsi.</sub></td>
@@ -83,13 +89,17 @@ Pełna lista i szczegóły: [DEVELOPMENT.md](DEVELOPMENT.md).
 
 Gra powstaje razem z ludźmi, którzy znają Chłopków i lubią pograć. Każda z tych rzeczy naprawdę pomaga:
 
-- 🎮 **Pograj i napisz, co poszło nie tak albo co się podobało.** Zgłoszenie z opisem urządzenia i przeglądarki ([nowe zgłoszenie](https://github.com/itstomekk/chlopkow-bolonia/issues/new)) bardzo ułatwia pracę. Szczególnie przydają się testy na telefonach.
+- 🎮 **Testuj i komentuj.** Pograj i napisz, co poszło nie tak albo co się podobało. Możesz to zrobić na dwa sposoby:
+  - 💬 **na czacie w grze**: okienko czatu jest widoczne w trakcie gry. Czat jest publiczny, więc imię i wiadomości widzą wszyscy;
+  - 🐙 **na GitHubie**: [nowe zgłoszenie](https://github.com/itstomekk/chlopkow-legends/issues/new). Napisz, co robiłeś, co się stało, na jakim urządzeniu i w jakiej przeglądarce. Zrzut ekranu bardzo pomaga.
+
+  Szczególnie przydają się testy na telefonach i uwagi o minigrach: co jest za trudne, za łatwe albo nudne.
 - 🗺️ **Popraw fakty o wsi.** Znasz Chłopków lepiej niż my i widzisz błąd na mapie, w quizie albo w opisie? Daj znać.
 - 📖 **Podziel się historiami i legendami miejsca.** Opowieści o Chłopkowie to materiał na planowaną misję. Prosimy bez prywatnych danych osób trzecich.
 - 📷 **Zdjęcia miejsc.** Prawdziwe zdjęcia pomagają narysować miejsca tak, jak wyglądają, zob. [PHOTOS-WANTED.md](PHOTOS-WANTED.md). Zdjęcia wysyłaj do Tomka, nie do repozytorium: nigdy ich tu nie publikujemy.
 - 💻 **Kod i pomysły.** Pull requesty i pomysły na minigry są mile widziane. Najpierw otwórz zgłoszenie, żebyśmy się nie zdublowali. Jak uruchomić grę lokalnie i testy: [DEVELOPMENT.md](DEVELOPMENT.md).
 
-Kontakt: [zgłoszenia na GitHubie](https://github.com/itstomekk/chlopkow-bolonia/issues) albo [profil @itstomekk](https://github.com/itstomekk).
+Kontakt: [zgłoszenia na GitHubie](https://github.com/itstomekk/chlopkow-legends/issues) albo [profil @itstomekk](https://github.com/itstomekk).
 
 ## 📍 O Chłopkowie
 
@@ -127,12 +137,12 @@ Znasz Chłopków lepiej niż my i widzisz błąd? Daj znać. Fakty z tej częśc
 
 Gra to czysty JavaScript na canvasie, bez budowania i bez zależności. Katalog [`docs/`](docs/) jest całą stroną, GitHub Pages serwuje go bez zmian. Uruchomienie lokalne, testy, parametry URL do szybkiego testowania (`?dev=1`, `?play=<id>`, `?go=<miejsce>`), struktura repozytorium i licencje są w [DEVELOPMENT.md](DEVELOPMENT.md).
 
-Tablica i wordmark powstają ze skryptu `gen/brand/build_brand_assets.py`. Zasady użycia: [księga znaku](https://itstomekk.github.io/chlopkow-bolonia/brand-guidelines.html).
+Tablica i wordmark powstają ze skryptu `gen/brand/build_brand_assets.py`. Zasady użycia: [księga znaku](https://itstomekk.github.io/chlopkow-legends/brand-guidelines.html).
 
 ## 📄 Licencje i autorstwo
 
-- Repozytorium nie ma jeszcze pliku `LICENSE`. Jeśli chcesz użyć kodu albo grafik poza tym projektem, najpierw zapytaj w [zgłoszeniu](https://github.com/itstomekk/chlopkow-bolonia/issues).
-- Dane mapy: © współtwórcy [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Czcionka: Silkscreen, SIL Open Font License.
+- Repozytorium nie ma jeszcze pliku `LICENSE`. Jeśli chcesz użyć kodu albo grafik poza tym projektem, najpierw zapytaj w [zgłoszeniu](https://github.com/itstomekk/chlopkow-legends/issues).
+- Dane mapy: © współtwórcy [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Czcionka gry: Pixelify Sans, SIL Open Font License.
 - Grafiki pikselowe powstały w GPT Image i zostały obrobione skryptami z tego repozytorium.
 
 ---
@@ -140,10 +150,10 @@ Tablica i wordmark powstają ze skryptu `gen/brand/build_brand_assets.py`. Zasad
 <details>
 <summary>🇬🇧 In English</summary>
 
-**CHŁOPKÓW POLONIA** (the chosen new name is **CHŁOPKÓW LEGENDS**, not live yet) is a pixel-art adventure set in the real Polish village of Chłopków (Platerów commune, Masovia), built on OpenStreetMap data. It runs in the browser on desktop and phone with no install and no account: **[play it here](https://itstomekk.github.io/chlopkow-bolonia/)** (add `?lang=en` for English). Stage: playable and live, still growing. A story-driven main mission about local legends and a starting dog choice are planned, not shipped.
+**CHŁOPKÓW LEGENDS** (earlier CHŁOPKÓW POLONIA) is a pixel-art adventure set in the real Polish village of Chłopków (Platerów commune, Masovia), built on OpenStreetMap data. It runs in the browser on desktop and phone with no install and no account: **[play it here](https://itstomekk.github.io/chlopkow-legends/)** (add `?lang=en` for English). Stage: **alpha**, playable and live, still growing. Testers are welcome: leave feedback in the in-game chat or in a GitHub issue. A story-driven main mission about local legends and a starting dog choice are planned, not shipped.
 
-Want to help? Playtest and [open an issue](https://github.com/itstomekk/chlopkow-bolonia/issues), correct facts about the village, share local stories, or send a pull request. Developer notes are in [DEVELOPMENT.md](DEVELOPMENT.md). There is no LICENSE file yet, so please ask before reusing code or art.
+Want to help? Playtest and [open an issue](https://github.com/itstomekk/chlopkow-legends/issues), correct facts about the village, share local stories, or send a pull request. Developer notes are in [DEVELOPMENT.md](DEVELOPMENT.md). There is no LICENSE file yet, so please ask before reusing code or art.
 
 </details>
 
-<p align="center"><sub>CHŁOPKÓW POLONIA · adres repozytorium zachowuje starszą nazwę <code>chlopkow-bolonia</code>, żeby linki i zapisy graczy dalej działały.</sub></p>
+<p align="center"><sub>CHŁOPKÓW LEGENDS · wersja alfa · wcześniej CHŁOPKÓW POLONIA. Stare adresy <code>chlopkow-bolonia</code> i <code>arek-w-chlopkowie</code> przekierowują tutaj, a zapisy graczy zostają.</sub></p>
