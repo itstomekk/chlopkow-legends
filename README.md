@@ -38,7 +38,7 @@ Wybierz bohatera, wpisz imię i ruszaj. Jeśli trafiłeś tu przypadkiem: **[zag
 
 **🟡 Alfa: grywalna wersja jest na żywo, a gra wciąż rośnie.** Wszystko z listy poniżej działa teraz pod [adresem gry](https://itstomekk.github.io/chlopkow-legends/). Gra nie jest skończona: dochodzą nowe postaci, plansze i miejsca.
 
-- **Nowa nazwa:** gra nazywa się teraz **CHŁOPKÓW LEGENDS** (wcześniej CHŁOPKÓW POLONIA). Stare adresy `chlopkow-bolonia` i `arek-w-chlopkowie` przekierowują tutaj, a zapisy graczy zostają.
+- **Nowa nazwa:** gra nazywa się teraz **CHŁOPKÓW LEGENDS** (wcześniej CHŁOPKÓW POLONIA). Stary adres [`chlopkow-bolonia`](https://itstomekk.github.io/chlopkow-bolonia/) przekierowuje tutaj, a zapisy graczy zostają.
 - **Planowany kierunek (jeszcze nie w grze):** główna misja w stylu przygodówki, w której odkrywasz prawdziwe legendy i historię wsi, oraz start z wyborem psa-towarzysza. To plany, bez obiecanego terminu.
 
 ## 🎮 Co tu znajdziesz
@@ -156,4 +156,4 @@ Want to help? Playtest and [open an issue](https://github.com/itstomekk/chlopkow
 
 </details>
 
-<p align="center"><sub>CHŁOPKÓW LEGENDS · wersja alfa · wcześniej CHŁOPKÓW POLONIA. Stare adresy <code>chlopkow-bolonia</code> i <code>arek-w-chlopkowie</code> przekierowują tutaj, a zapisy graczy zostają.</sub></p>
+<p align="center"><sub>CHŁOPKÓW LEGENDS · wersja alfa · wcześniej CHŁOPKÓW POLONIA. Stary adres <code>chlopkow-bolonia</code> przekierowuje tutaj, a zapisy graczy zostają.</sub></p>
