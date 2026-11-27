@@ -115,6 +115,7 @@
     for (const n of (A.ITEMS && A.ITEMS.npcs) || []) add({ kind: 'npc', name: (A.T.names && A.T.names[n.id]) || n.id, id: n.id, sub: n.secret ? 'hidden' : '', pos: () => { const c = A.ITEMS.npcs.find(v => v.id === n.id) || n; return { x: c.x + 22, y: c.y + 8 }; }, x: n.x, y: n.y });
     // minigames: the five flag games (ARK.minigames), BIJATYKA (ARK.brawl) and every board in ARK_BOARDS
     if (F() && F().startMG) for (const t of MG_TYPES) { const v = mgSite(t); add({ kind: 'minigame', name: MG_LABEL[t], id: t, x: v.x, y: v.y, start: () => F().startMG(t) }); }
+    if (A.tanks && A.tanks.venue) add({ kind: 'minigame', name: 'WOJNA O MIEDZĘ — Pocket Tanks', id: 'tanks', x: A.tanks.venue.x, y: A.tanks.venue.y, start: async () => { await toVillage(A.tanks.venue.x, A.tanks.venue.y); return A.tanks.open(); } });
     if (A.brawl && A.brawl.venue) add({ kind: 'minigame', name: 'BIJATYKA — brawl', id: 'brawl', x: A.brawl.venue.x, y: A.brawl.venue.y, start: startBrawl });
     for (const [id, def] of Object.entries(window.ARK_BOARDS || {})) {
       const v = (A.board && A.board.venues && A.board.venues[id]) || (() => { try { return def.venue(A); } catch (e) { return null; } })() || {};
@@ -147,6 +148,7 @@
   /* ---------- actions ---------- */
   const stopActivities = () => {
     if (F() && F().MG) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));   // minigames.js hook: Escape = leave
+    try { if (A.tanks && A.tanks.busy) A.tanks.close(); } catch (e) { /* none */ }
     try { if (A.board && A.board.ui) A.board.close(); } catch (e) { /* none */ }
     try { if (A.brawl && A.brawl.ui) A.brawl.close(); } catch (e) { /* none */ }
     A.keys.clear(); G.showMap = false;
@@ -200,9 +202,15 @@
   /* ---------- ?play=<id> ---------- */
   async function runPlay(raw) {
     const id = norm(raw);
-    const known = () => ['world', 'brawl', 'bijatyka', ...MG_TYPES, ...Object.keys(window.ARK_BOARDS || {})];
+    const known = () => ['world', 'brawl', 'bijatyka', 'tanks', ...MG_TYPES, ...Object.keys(window.ARK_BOARDS || {})];
     try {
       if (id === 'world') { D.playStatus = 'started'; return; }
+      if (id === 'tanks' && A.tanks) {
+        stopActivities();
+        if (A.tanks.venue) await toVillage(A.tanks.venue.x, A.tanks.venue.y);
+        if (!await A.tanks.open()) throw new Error('Artillery did not open.');
+        D.playStatus = 'started'; return;
+      }
       if (MG_TYPES.includes(id) && F() && F().startMG) { F().startMG(id); D.playStatus = 'started'; return; }
       if (id === 'brawl' || id === 'bijatyka') { await startBrawl(); D.playStatus = 'started'; return; }
       const bid = Object.keys(window.ARK_BOARDS || {}).find(b => norm(b) === id);

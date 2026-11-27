@@ -1,0 +1,192 @@
+/* WOJNA O MIEDZĘ. Readable system font (this game only: the village keeps its pixel font),
+   a battlefield that takes most of the viewport and a compact aiming console. */
+#tanks-overlay, #tanks-overlay * { box-sizing: border-box; }
+#tanks-overlay {
+  --tk-gold:#f1d18e; --tk-muted:#cdbfd8; --tk-border:#584267; --tk-bg:#100d1c; --tk-panel:#1d1528;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif !important; font-size:16px; line-height:1.35;
+  display:flex; flex-direction:column; touch-action:pan-y; overscroll-behavior:contain; -webkit-font-smoothing:antialiased;
+}
+#tanks-overlay :is(button,input,select,label,p,h1,h2,h3,span,strong,em,small,b,li) { font-family:inherit !important; }
+#tanks-overlay button, #tanks-overlay input, #tanks-overlay select { font:inherit; font-family:inherit !important; }
+#tanks-overlay button { cursor:pointer; color:#f7eedb; background:#32223e; border:1px solid #8e70a3; border-bottom-width:3px; border-radius:6px; padding:8px 14px; min-height:42px; font-weight:600; }
+#tanks-overlay button:hover:enabled { background:#4b315c; }
+#tanks-overlay button:disabled { cursor:default; opacity:.5; }
+#tanks-overlay :focus-visible { outline:3px solid #e5c268; outline-offset:2px; }
+#tanks-overlay input, #tanks-overlay select { background:#1d1528; color:#fff5df; border:1px solid #8e70a3; padding:7px 9px; min-width:0; min-height:40px; border-radius:5px; }
+#tanks-overlay label { display:flex; flex-direction:column; gap:5px; color:var(--tk-muted); font-size:14px; font-weight:600; letter-spacing:.3px; }
+#tanks-overlay label small { font-weight:400; font-size:12px; letter-spacing:0; color:#a99ab6; }
+#tanks-overlay h1, #tanks-overlay h2, #tanks-overlay h3, #tanks-overlay p { margin:0; }
+#tanks-overlay h1 { color:var(--tk-gold); font-weight:800; font-size:clamp(30px,4vw,50px); line-height:1.05; }
+#tanks-overlay .tk-eyebrow { color:#c79bdc; font-size:13px; font-weight:700; letter-spacing:1.5px; margin-bottom:10px; }
+#tanks-overlay [hidden] { display:none !important; }
+
+/* ---------- menu ---------- */
+#tanks-overlay .tk-menu { max-width:940px; width:100%; padding:clamp(18px,4vw,44px); margin:2vh auto; flex:none; }
+#tanks-overlay .tk-lead { color:#e8dcea; font-size:19px; line-height:1.45; max-width:660px; margin:16px 0 24px; }
+#tanks-overlay .tk-menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+#tanks-overlay .tk-rules { border-top:1px solid var(--tk-border); border-bottom:1px solid var(--tk-border); display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:22px 0; padding:16px 0; }
+#tanks-overlay .tk-rules strong { display:block; color:var(--tk-gold); font-size:28px; font-weight:800; }
+#tanks-overlay .tk-rules span { color:var(--tk-muted); font-size:14px; }
+#tanks-overlay .tk-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+#tanks-overlay .tk-side .tk-buttons { margin-top:0; }
+#tanks-overlay .tk-side .tk-note { margin-top:0; font-size:12px; }
+#tanks-overlay #tanks-start, #tanks-overlay #tanks-fire, #tanks-overlay #tanks-rematch { color:#201320; background:#e8bd72; border-color:#ffe3a5; font-weight:800; }
+#tanks-overlay #tanks-start:hover:enabled, #tanks-overlay #tanks-fire:hover:enabled, #tanks-overlay #tanks-rematch:hover:enabled { background:#f5cd88; }
+#tanks-overlay .tk-note { margin-top:14px; font-size:14px; color:var(--tk-muted); line-height:1.5; }
+
+/* ---------- top bar ---------- */
+#tanks-overlay .tk-bar { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px; padding:8px 16px; border-bottom:1px solid var(--tk-border); background:#150f22; flex:none; }
+#tanks-overlay .tk-brand strong { color:var(--tk-gold); font-size:18px; font-weight:800; display:block; line-height:1.1; }
+#tanks-overlay .tk-brand small { color:var(--tk-muted); display:block; font-size:11px; font-weight:600; letter-spacing:1.2px; }
+#tanks-overlay .tk-tools { display:flex; gap:8px; }
+#tanks-overlay .tk-tools button { min-height:36px; padding:4px 12px; font-size:14px; }
+#tanks-overlay .tk-scorebar { display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center; max-width:760px; width:100%; margin:0 auto; }
+#tanks-overlay .tk-score { display:flex; align-items:baseline; gap:12px; color:var(--pc); padding:3px 12px; border-radius:8px; border:2px solid transparent; min-width:0; }
+#tanks-overlay .tk-score.p2 { justify-content:flex-end; flex-direction:row-reverse; }
+#tanks-overlay .tk-score.active { border-color:var(--pc); background:rgba(255,255,255,.06); }
+#tanks-overlay .tk-score .nm { font-size:16px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#tanks-overlay .tk-score b { font-size:34px; line-height:1; font-weight:800; font-variant-numeric:tabular-nums; }
+#tanks-overlay .tk-center { text-align:center; }
+#tanks-overlay .tk-volley { color:var(--tk-gold); font-size:15px; font-weight:700; }
+#tanks-overlay .tk-windchip { color:#bcd6f0; font-size:13px; font-weight:600; }
+
+/* ---------- draft ---------- */
+#tanks-overlay .tk-shop { max-width:1600px; width:100%; margin:0 auto; padding:10px 16px 16px; flex:none; }
+#tanks-overlay .tk-draft-head { display:grid; grid-template-columns:minmax(260px,.8fr) 1.7fr; gap:14px; align-items:stretch; margin-bottom:10px; }
+#tanks-overlay .tk-picker { border:2px solid var(--pc); border-radius:10px; padding:10px 14px; background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); }
+#tanks-overlay .tk-picker h2 { color:var(--pc); font-size:clamp(22px,2.6vw,32px); font-weight:800; line-height:1.15; }
+#tanks-overlay .tk-picker-sub { color:var(--tk-muted); font-size:14px; margin-top:8px; }
+#tanks-overlay .tk-howto { list-style:none; margin:0; padding:0; display:grid; gap:5px; align-content:center; }
+#tanks-overlay .tk-howto li { display:grid; grid-template-columns:26px 1fr; gap:8px; align-items:start; color:#e6dcea; font-size:13px; line-height:1.35; }
+#tanks-overlay .tk-howto b { width:26px; height:26px; border-radius:50%; background:#e8bd72; color:#201320; display:grid; place-items:center; font-weight:800; }
+#tanks-overlay .tk-draft-grid { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:12px; align-items:start; }
+#tanks-overlay .tk-pool { display:grid; grid-template-columns:repeat(auto-fill,minmax(196px,1fr)); gap:8px; }
+#tanks-overlay .tk-card { position:relative; display:grid; grid-template-columns:48px 1fr; gap:9px; align-items:center; text-align:left; padding:7px 8px; min-height:68px; background:#24192e; border:2px solid #4c3a5c; border-radius:10px; }
+#tanks-overlay .tk-card:hover:enabled, #tanks-overlay .tk-card:focus-visible { background:#35254a; border-color:#e8bd72; transform:translateY(-1px); }
+#tanks-overlay .tk-card .tk-ico { width:48px; height:48px; display:block; }
+#tanks-overlay .tk-card-text { display:block; min-width:0; }
+#tanks-overlay .tk-card-text strong { display:block; color:#f6dba8; font-size:15px; font-weight:700; line-height:1.15; }
+#tanks-overlay .tk-card-text small { display:block; color:var(--tk-muted); font-size:12px; line-height:1.25; margin-top:2px; font-weight:400; }
+#tanks-overlay .tk-chip-score { display:inline-block; font-style:normal; font-weight:800; font-size:13px; padding:1px 8px; border-radius:20px; margin-top:3px; background:#3a2b4a; color:#fff2cf; }
+#tanks-overlay .tk-k-direct .tk-chip-score, #tanks-overlay .tk-score-chip.tk-k-direct b, #tanks-overlay .tk-wscore b.tk-k-direct { background:#e8bd72; color:#201320; }
+#tanks-overlay .tk-k-each .tk-chip-score, #tanks-overlay .tk-score-chip.tk-k-each b, #tanks-overlay .tk-wscore b.tk-k-each { background:#6fd0e8; color:#0f2430; }
+#tanks-overlay .tk-k-burn .tk-chip-score, #tanks-overlay .tk-score-chip.tk-k-burn b, #tanks-overlay .tk-wscore b.tk-k-burn { background:#ff9a4a; color:#2b1304; }
+#tanks-overlay .tk-k-tool .tk-chip-score, #tanks-overlay .tk-score-chip.tk-k-tool b, #tanks-overlay .tk-wscore b.tk-k-tool { background:#5c6f52; color:#eaf6df; }
+#tanks-overlay .tk-card.taken { filter:grayscale(1); opacity:.42; border-style:dashed; border-color:var(--tc,#777); }
+#tanks-overlay .tk-card.taken:disabled { opacity:.42; }
+#tanks-overlay .tk-taken-badge { display:inline-block; margin-top:3px; background:var(--tc,#999); color:#161018; font-size:11px; font-weight:800; padding:1px 8px; border-radius:20px; }
+#tanks-overlay .tk-card.taken small { display:none; }
+#tanks-overlay .tk-side { position:sticky; top:8px; display:grid; gap:10px; }
+#tanks-overlay .tk-detail { background:#21172c; border:1px solid var(--tk-border); border-radius:10px; padding:12px; min-height:170px; }
+#tanks-overlay .tk-detail-head { display:flex; gap:12px; align-items:center; margin-bottom:8px; }
+#tanks-overlay .tk-detail-head .tk-ico { width:84px; height:84px; flex:none; }
+#tanks-overlay .tk-detail h3 { color:var(--tk-gold); font-size:20px; font-weight:800; line-height:1.15; }
+#tanks-overlay .tk-orig { color:#a99ab6; font-size:12px; margin-top:3px; }
+#tanks-overlay .tk-score-chip { display:grid; gap:4px; margin:0 0 10px; }
+#tanks-overlay .tk-score-chip b { display:inline-block; justify-self:start; padding:2px 10px; border-radius:20px; font-size:16px; font-weight:800; }
+#tanks-overlay .tk-score-chip span { color:var(--tk-muted); font-size:13px; }
+#tanks-overlay .tk-detail-desc { font-size:14px; line-height:1.5; color:#ece2ee; }
+#tanks-overlay .tk-loadouts { display:grid; gap:10px; }
+#tanks-overlay .tk-loadouts > div { background:#1d1528; border:1px solid var(--pc); border-radius:10px; padding:8px 10px; }
+#tanks-overlay .tk-loadouts strong { color:var(--pc); font-size:15px; font-weight:800; }
+#tanks-overlay .tk-slots { display:grid; grid-template-columns:repeat(10,1fr); gap:3px; margin-top:6px; }
+#tanks-overlay .tk-slot { aspect-ratio:1; display:block; border-radius:6px; }
+#tanks-overlay .tk-slot .tk-ico { width:100%; height:100%; display:block; }
+#tanks-overlay .tk-slot.empty { border:1px dashed #5a4470; }
+
+/* ---------- battle: the battlefield takes the viewport ---------- */
+#tanks-overlay .tk-battle { flex:1 1 0; min-height:0; display:flex; flex-direction:column; width:100%; }
+#tanks-overlay .tk-arena { position:relative; flex:1 1 0; min-height:0; background:#110c20; overflow:hidden; }
+#tanks-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
+#tanks-overlay .tk-turn { position:absolute; left:10px; top:8px; color:var(--tk-gold); font-size:15px; font-weight:700; background:rgba(16,10,28,.7); padding:4px 10px; border-radius:6px; pointer-events:none; max-width:calc(50% - 130px); }
+#tanks-overlay .tk-aimhint { position:absolute; right:10px; top:8px; color:#e9dff0; font-size:12px; background:rgba(16,10,28,.62); padding:4px 10px; border-radius:6px; pointer-events:none; max-width:min(42%,420px); text-align:right; }
+#tanks-overlay .tk-rotate { display:none; position:absolute; left:8px; right:8px; bottom:6px; text-align:center; text-shadow:0 1px 3px #000; font-size:12px; color:#f1d18e; pointer-events:none; }
+#tanks-overlay .tk-console { flex:none; display:grid; grid-template-columns:minmax(300px,1.25fr) minmax(380px,1fr); gap:14px; padding:10px 16px 12px; border-top:2px solid #806048; background:#24192c; }
+#tanks-overlay .tk-weapon-panel { display:grid; gap:8px; min-width:0; align-content:start; }
+#tanks-overlay .tk-strip { display:flex; gap:5px; overflow-x:auto; padding:2px 2px 4px; }
+#tanks-overlay .tk-wchip { flex:none; width:44px; min-height:44px; height:44px; padding:2px; border-radius:8px; border-width:2px; background:#2c1f38; display:grid; place-items:center; }
+#tanks-overlay .tk-wchip .tk-ico { width:36px; height:36px; display:block; }
+#tanks-overlay .tk-wchip.on { border-color:#ffe3a5; background:#4b315c; box-shadow:0 0 0 2px #e8bd72; }
+#tanks-overlay .tk-weapon-card { display:grid; grid-template-columns:64px 1fr; gap:12px; align-items:start; }
+#tanks-overlay .tk-wicon .tk-ico { width:64px; height:64px; display:block; }
+#tanks-overlay .tk-wtext { display:grid; gap:4px; min-width:0; }
+#tanks-overlay .tk-wtext select { width:100%; min-height:36px; padding:4px 8px; }
+#tanks-overlay .tk-wscore { font-size:13px; color:var(--tk-muted); }
+#tanks-overlay .tk-wscore b { display:inline-block; padding:1px 9px; border-radius:20px; font-weight:800; margin-right:6px; }
+#tanks-overlay .tk-weapon-desc { font-size:13px; line-height:1.4; color:#e6dcea; max-height:4.2em; overflow:auto; }
+#tanks-overlay .tk-aim-panel { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; align-content:start; align-items:end; }
+#tanks-overlay .tk-control-pair { display:grid; grid-template-columns:1fr 64px; gap:8px; align-items:center; }
+#tanks-overlay input[type=range] { width:100%; min-height:34px; padding:0; accent-color:#e8bd72; }
+#tanks-overlay input[type=number] { width:64px; }
+#tanks-overlay .tk-move { display:flex; align-items:center; gap:8px; color:var(--tk-muted); font-size:14px; font-weight:600; }
+#tanks-overlay .tk-move button { min-width:44px; padding:5px 12px; }
+#tanks-overlay #tanks-fire { min-height:56px; font-size:22px; letter-spacing:1px; }
+#tanks-overlay .tk-keys { grid-column:1/-1; color:#ad9ab8; font-size:12px; }
+#tanks-overlay .tk-finish { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; padding:22px 30px; background:rgba(33,22,44,.96); border:2px solid #e8bd72; border-radius:12px; z-index:3; min-width:min(92vw,360px); }
+#tanks-overlay .tk-finish h2 { color:var(--tk-gold); font-size:32px; font-weight:800; }
+#tanks-overlay .tk-finish .tk-buttons { justify-content:center; }
+@media (hover:none) { #tanks-overlay .tk-keys { display:none; } }
+
+/* ---------- smaller screens ---------- */
+@media (max-width:1100px) {
+  #tanks-overlay .tk-draft-grid { grid-template-columns:minmax(0,1fr) 300px; }
+  #tanks-overlay .tk-console { grid-template-columns:1fr; }
+  #tanks-overlay .tk-aimhint { display:none; }
+}
+@media (max-width:820px) {
+  #tanks-overlay .tk-draft-head, #tanks-overlay .tk-draft-grid { grid-template-columns:1fr; }
+  #tanks-overlay .tk-side { position:static; order:-1; }
+  #tanks-overlay .tk-detail { display:none; }
+  #tanks-overlay .tk-pool { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
+}
+@media (max-width:700px) {
+  #tanks-overlay .tk-menu { margin:0 auto; padding:20px 16px; }
+  #tanks-overlay .tk-menu-grid { grid-template-columns:1fr; gap:10px; }
+  #tanks-overlay .tk-rules { gap:8px; margin:16px 0; }
+  #tanks-overlay .tk-rules strong { font-size:23px; }
+  #tanks-overlay .tk-rules span { font-size:12px; }
+  #tanks-overlay .tk-lead { font-size:17px; margin:14px 0 18px; }
+  #tanks-overlay .tk-bar { grid-template-columns:1fr auto; padding:6px 10px; gap:6px 10px; }
+  #tanks-overlay .tk-bar-battle .tk-brand { display:none; }
+  #tanks-overlay .tk-bar-battle { grid-template-columns:1fr; gap:4px; }
+  #tanks-overlay .tk-bar-battle .tk-tools { justify-content:flex-end; }
+  #tanks-overlay .tk-bar-battle .tk-tools button { flex:1; }
+  #tanks-overlay .tk-bar-battle .tk-tools #tanks-menu { flex:none; }
+  #tanks-overlay .tk-windchip { font-size:12px; }
+  #tanks-overlay .tk-volley { font-size:13px; }
+  #tanks-overlay .tk-scorebar { gap:6px; }
+  #tanks-overlay .tk-score { gap:6px; padding:2px 6px; }
+  #tanks-overlay .tk-score .nm { font-size:13px; }
+  #tanks-overlay .tk-score b { font-size:26px; }
+  #tanks-overlay .tk-tools button { padding:3px 8px; font-size:13px; min-height:34px; }
+  #tanks-overlay .tk-shop { padding:12px 10px 20px; }
+  #tanks-overlay .tk-card { min-height:76px; }
+  /* portrait phone: a fixed-height field (sky above, ground flush to the bottom), everything else scrolls */
+  #tanks-overlay .tk-battle { flex:none; min-height:100%; }
+  #tanks-overlay .tk-arena { flex:none; height:min(42dvh,420px); min-height:220px; }
+  #tanks-overlay .tk-turn { max-width:60%; font-size:13px; }
+  #tanks-overlay .tk-rotate { display:block; }
+  #tanks-overlay .tk-console { padding:10px 10px 14px; gap:10px; }
+  #tanks-overlay .tk-aim-panel { grid-template-columns:1fr 1fr; gap:8px 10px; }
+  #tanks-overlay .tk-aim-panel label small { display:none; }
+  #tanks-overlay .tk-move { justify-content:space-between; }
+  #tanks-overlay #tanks-fire { min-height:52px; }
+  #tanks-overlay .tk-control-pair { grid-template-columns:1fr; gap:4px; }
+  #tanks-overlay input[type=number] { width:100%; }
+}
+@media (max-height:540px) and (min-width:701px) {
+  #tanks-overlay .tk-bar { padding:3px 12px; }
+  #tanks-overlay .tk-brand small { display:none; }
+  #tanks-overlay .tk-score b { font-size:24px; }
+  #tanks-overlay .tk-console { grid-template-columns:minmax(230px,.8fr) 1.7fr; padding:5px 12px 6px; gap:12px; align-items:end; }
+  #tanks-overlay .tk-weapon-desc, #tanks-overlay .tk-keys, #tanks-overlay .tk-aimhint, #tanks-overlay .tk-strip { display:none; }
+  #tanks-overlay .tk-aim-panel { grid-template-columns:1fr 1fr auto auto; gap:6px 12px; }
+  #tanks-overlay .tk-control-pair { grid-template-columns:1fr 56px; gap:6px; }
+  #tanks-overlay .tk-wtext { gap:2px; }
+  #tanks-overlay .tk-wscore span { display:none; }
+  #tanks-overlay .tk-wicon .tk-ico { width:48px; height:48px; }
+  #tanks-overlay .tk-weapon-card { grid-template-columns:48px 1fr; }
+  #tanks-overlay #tanks-fire { min-height:44px; font-size:18px; }
+  #tanks-overlay .tk-aim-panel label small { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { #tanks-overlay .tk-card { transition:none; transform:none !important; } }
