@@ -1,0 +1,45 @@
+{
+  "fly": {
+    "frames": 4,
+    "w": 103,
+    "h": 116,
+    "box": [
+      2,
+      2,
+      101,
+      114
+    ],
+    "anchor": [
+      100,
+      68
+    ]
+  },
+  "perch": {
+    "frames": 3,
+    "w": 65,
+    "h": 95,
+    "box": [
+      2,
+      2,
+      63,
+      93
+    ],
+    "anchor": [
+      35,
+      93
+    ]
+  },
+  "takeoff": {
+    "logo": [
+      768,
+      544
+    ],
+    "box": [
+      1,
+      0,
+      147,
+      140
+    ]
+  },
+  "note": "fly: wings up, level, down, level (beak-aligned); perch: calm, head up, ruffle (feet-aligned)"
+}

@@ -11,6 +11,7 @@
 <meta property="og:image" content="img/og-legends.png">
 <link rel="icon" type="image/png" href="img/favicon-legends.png">
 <link rel="preload" as="image" href="img/boot-logo.png" fetchpriority="high">
+<link rel="preload" as="image" href="img/intro-bird-takeoff.png" fetchpriority="high">
 <link rel="stylesheet" href="fonts.css">
 <style>
   html, body { width: 100%; height: 100%; margin: 0; background: #000; overflow: hidden; touch-action: none; }
@@ -25,6 +26,7 @@
   #boot-splash-logo {
     display: block; width: min(76vw, 560px); max-height: 72vh; height: auto; object-fit: contain;
     opacity: 1; transition: opacity 450ms ease;
+    position: relative; z-index: 2;   /* the intro falcon flies at z 1 (behind) or 3 (in front) */
   }
   #boot-splash.boot-logo-out #boot-splash-logo { opacity: 0; }
   #boot-splash-title {
@@ -45,6 +47,13 @@
     margin-top: .75rem; padding: .65rem 1rem; border: 1px solid #fff; border-radius: .25rem;
     background: #111; color: #fff; font: inherit; cursor: pointer;
   }
+  #boot-splash-bird {
+    position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none;
+    background: 0 0 no-repeat;
+    opacity: 1; transition: opacity 450ms ease; will-change: transform;
+  }
+  #boot-splash-bird-cover { position: fixed; z-index: 2; visibility: hidden; pointer-events: none; background: #000; }
+  #boot-splash.boot-logo-out #boot-splash-bird { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
     #boot-splash, #boot-splash-logo, #boot-splash-title { transition-duration: 0ms; }
   }
@@ -60,6 +69,7 @@
   </div>
 </div>
 <script src="js/loading-splash.js"></script>
+<script src="js/intro-bird.js"></script>
 <script src="js/devtools.js"></script>
 <canvas id="game"></canvas>
 <script defer src="js/quiz.js"></script>
