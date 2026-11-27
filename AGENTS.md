@@ -1,15 +1,15 @@
-# CHŁOPKÓW BOLONIA — project context
+# CHŁOPKÓW LEGENDS — project context
 
 This is Tomek's active browser game project. The canonical folder is
 `C:\Users\Lenovo\Hermes\projects\games\arek-w-chlopkowie`.
 
 ## Names and routing
 
-- Canonical project ID: `chlopkow-bolonia`.
-- “Chłopków Bolonia”, “Arek game”, and “Arek w Chłopkowie” all refer to this project.
+- Canonical project ID: `chlopkow-bolonia` (kept for hub routing; the game is CHŁOPKÓW LEGENDS since 2026-11-27).
+- “Chłopków Legends”, “Chłopków Polonia”, “Chłopków Bolonia”, “Arek game”, and “Arek w Chłopkowie” all refer to this project.
 - It is a browser-based pixel-art village adventure set in Chłopków, with a generated OSM map, JavaScript game systems, Python map/build tools, and Playwright tests.
-- Live game: https://itstomekk.github.io/chlopkow-bolonia/
-- GitHub repository: https://github.com/itstomekk/chlopkow-bolonia
+- Live game: https://itstomekk.github.io/chlopkow-legends/ (the old https://itstomekk.github.io/chlopkow-bolonia/ is a redirect repo `itstomekk/chlopkow-bolonia` that keeps path, query and hash)
+- GitHub repository: https://github.com/itstomekk/chlopkow-legends (remote `origin` must point here, not at the redirect repo)
 
 ## Before working
 

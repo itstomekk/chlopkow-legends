@@ -2,6 +2,8 @@
 
 ## CURRENT STATE — read before historical notes below
 
+- **RELEASE 2026-11-27 (Legends + intro falcon + 4 minigame branches), integrated in worktree `C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie-release`, branch `release/legends-20261127`, one commit per feature on top of `origin/main` `8ef180c`:** rebrand to CHŁOPKÓW LEGENDS (`feat/rebrand-legends-local`), intro falcon (`feat/intro-bird`), sprint camera + Liquid War open maps (`feat/games-playtest-feedback`), CZOŁGI artillery (`feat/tanks-playtest-feedback`), BITWA O STODOŁĘ greybox + `gry.html` (`feat/stodola-greybox`), winter zone `?winter=1` (`feat/winter-zone-local`, snow layers regenerated from the current map). Review screenshots, the local playtest hub and loose root PNGs were left out; WIP history was not published (backup of the merge chain: local branch `backup/release-merges-20261127`). Repository renamed to `chlopkow-legends`; `chlopkow-bolonia` is now a redirect-only repo. Not in this release: `feat/sanki-playtest-feedback`, `feat/brawl-farmyard-parallax`, `feat/map-memory` (conflicts, see the 2026-11-26 review), `feat/cywilizacja-narodow` (parked).
+
 ### Local feedback worktree (2026-10-18)
 
 - Exact target: `C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie-games-feedback`, branch `feat/games-playtest-feedback`. This is an isolated local copy; the canonical dirty checkout was not edited.

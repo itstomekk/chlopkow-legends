@@ -23,6 +23,11 @@ The previous phase's plan (village assets + cemetery archive) is in `_archive/20
 
 ## Active phase: Chłopków Bolonia, staged local integration
 
+### Release 2026-11-27: CHŁOPKÓW LEGENDS
+
+- [x] Rebrand, intro falcon, sprint/Liquid War fixes, CZOŁGI, BITWA O STODOŁĘ greybox, winter zone integrated one commit each; repository renamed to `chlopkow-legends` with a redirect repo at the old name.
+- [ ] Next integration: `feat/sanki-playtest-feedback` (board.js conflict), `feat/brawl-farmyard-parallax` (brawl.js conflict, drop review frames), `feat/map-memory` (game.js conflicts, regenerate tiles).
+
 ### Local winter pilot (2026-10-27)
 
 - [x] Preserve Tomek's exact `edits.json` / `zima` selection and produce a separately rounded, editor-compatible export. This pilot does not decide the future east-to-west winter front or season triggers.
