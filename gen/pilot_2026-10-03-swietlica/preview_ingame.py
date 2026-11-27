@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 
 WT = Path('C:/Users/Lenovo/AppData/Local/hermes/cache/scratch/chlopkow-release-muchy')
-SRC = Path('C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie/gen/pilot_2026-10-03-swietlica')
+SRC = Path('C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends/gen/pilot_2026-10-03-swietlica')
 OUT = Path('C:/Users/Lenovo/AppData/Local/hermes/cache/scratch/waldek')
 BOX = (2190, 4520, 2390, 4720)
 X, Y = 2284, 4583

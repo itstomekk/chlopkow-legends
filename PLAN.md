@@ -2,11 +2,11 @@
 
 ## Current local feedback worktree (2026-10-18)
 
-This copy is `feat/games-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie-games-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
+This copy is `feat/games-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends-games-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
 
 - [x] Sprint camera and all twelve Liquid War maps are implemented and independently verified. The camera anchors the rear human, including idle/slow play and CPUs already finished; distant players keep edge markers. The generator opens terrain walls and widens team routes to at least seven cells while keeping one connected region and leaving village map/collision PNGs unchanged.
 - [x] `liquid_open_maps_test.py`, `sprint_camera_test.py`, `sprint_board_test.py` and `liquid_board_test.py` passed. Liquid War measured 8000 fighters, 2.29 ms average tick, 2.80 ms p95. New tests are registered in `test/run_all.py`.
-This copy is `feat/tanks-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie-tanks-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
+This copy is `feat/tanks-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends-tanks-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
 
 - [x] Artillery feedback is implemented: explained score-based draft, 28 Polish weapon names/descriptions with distinct SVG icons, readable system font, viewport-sized battlefield, real fullscreen, mouse/touch aiming, wind controls and improved tractor artwork. Power remains 0..100; classic draft, ten volleys and four total moves remain intact.
 - [x] 109 Node contracts passed through `test/tanks_unit_test.py`. `tanks_test.py` passed in Firefox and Chromium, including real fullscreen, mouse projection, complete match, CPU and mobile controls. `tanks_loading_test.py` passed. Parent corrected two seed/timing errors in the test: backward aim outside the canvas and asynchronous inspection after an instant shot finished.

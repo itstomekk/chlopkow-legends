@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CANON_ROOT = Path("C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie")   # references/ lives only in the canonical checkout
+CANON_ROOT = Path("C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends")   # references/ lives only in the canonical checkout
 PY = r"C:/Users/Lenovo/AppData/Local/hermes/hermes-agent/.venv/Scripts/python.exe"
 TEMPLATE = ROOT / "gen/bercik/bercik_walkcycle_raw.png"
 CANON = ROOT / "gen/style_canon/canon_ref.png"

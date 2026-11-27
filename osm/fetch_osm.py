@@ -51,7 +51,7 @@ data = None
 for url in ENDPOINTS:
     try:
         req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': query}).encode(),
-                                     headers={'User-Agent': 'chlopkow-bolonia-game/1.0 (map renderer)'})
+                                     headers={'User-Agent': 'chlopkow-legends-game/1.0 (map renderer)'})
         with urllib.request.urlopen(req, timeout=180) as r:
             data = json.load(r)
         print('fetched from', url, len(data['elements']), 'elements')

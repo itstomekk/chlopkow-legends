@@ -23,7 +23,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-MAIN_SRC = Path("C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie/gen/yards/reviews/2026-10-14-east1")
+MAIN_SRC = Path("C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends/gen/yards/reviews/2026-10-14-east1")
 DEC = json.loads((ROOT / "plans/yard-review-east1-v1-decisions.json").read_text(encoding="utf-8"))
 
 SHEETS = {  # key: (file, accessible name)

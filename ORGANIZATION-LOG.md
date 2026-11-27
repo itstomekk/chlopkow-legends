@@ -1,4 +1,4 @@
-# ORGANIZATION-LOG — arek-w-chlopkowie
+# ORGANIZATION-LOG — chlopkow-legends (formerly arek-w-chlopkowie)
 
 ## 2026-09-27
 - Created as `Hermes\image-gen\2026-09-27-arek-pixel-game\` (sprite generation for Arek).
@@ -13,3 +13,7 @@
 - Registered `chlopkow-bolonia` under `personal-life` in the hub portfolio and project routing so “Chłopków Bolonia”, “Arek game”, and “Arek w Chłopkowie” resolve to this folder.
 - Cleaned `docs/audio/` to final playable assets only: retained Ogg/Opus files used by the game, removed duplicate download/encoding variants, and archived source/intermediate files under `_archive/2026-09-28-audio-source-files/`.
 - Reworked the recorded soundtrack policy in `docs/js/music.js`: the printed Polka Dziadek is the entrance-screen track only (`TITLE_TRACKS`), village and field share one default zone that picks randomly from `DEFAULT_TRACKS` (six tracks, never repeating back to back), and the default playlist speed follows activity linearly from 0.4x to 1.3x. Added `track-ona-tanczy.ogg` (492 KB, 16 kbps/24 kHz mono) and archived its 1.0 MB uncompressed master.
+
+## 2026-11-27
+- Rebrand finished: GitHub repo `itstomekk/chlopkow-bolonia` renamed to `itstomekk/chlopkow-legends` (Pages `main:/docs`, https://itstomekk.github.io/chlopkow-legends/). A new redirect-only repo `itstomekk/chlopkow-bolonia` keeps the old Pages address working (path, query and hash kept).
+- Local folders renamed: `Hermes\projects\games\arek-w-chlopkowie` -> `Hermes\projects\games\chlopkow-legends`, and each worktree `arek-w-chlopkowie-<feature>` -> `chlopkow-legends-<feature>` (`git worktree move`, then `git worktree repair`). Old paths in generator logs, manifests, `plans/` and `_archive/` are historical records and were left as they are. Rollback: rename back and run `git worktree repair`.

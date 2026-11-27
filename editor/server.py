@@ -132,7 +132,7 @@ def fetch_tile(src, z, tx, ty):
     rh = max(1, round(rw * (lat1 - lat0) / (lon1 - lon0)))
     url = SOURCES[src][0].format(lat0=lat0, lon0=lon0, lat1=lat1, lon1=lon1, w=rw, h=rh)
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'chlopkow-bolonia-map-editor/1'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'chlopkow-legends-map-editor/1'})
         data = urllib.request.urlopen(req, timeout=40).read()
     except Exception as e:  # offline, blocked, timeout
         return None, f'{src} unavailable: {e}'

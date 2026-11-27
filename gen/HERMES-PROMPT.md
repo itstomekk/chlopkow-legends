@@ -9,13 +9,13 @@ Your job: generate AI pixel-art sprites for the **church interior** and the **So
 drop them into the game, check them in the browser, and deploy.
 
 ## 0. Where things are
-- Project folder: `C:\Users\Lenovo\Hermes\projects\games\arek-w-chlopkowie\`
+- Project folder: `C:\Users\Lenovo\Hermes\projects\games\chlopkow-legends\`
 - Repo: https://github.com/itstomekk/arek-w-chlopkowie. The work is on branch **`claude/determined-mccarthy-b9096e`**, which is not merged yet.
 - Live game: https://itstomekk.github.io/arek-w-chlopkowie/. GitHub Pages serves `main:/docs`, so every push to `main` redeploys.
 - Read `HANDOFF.md` first, then `gen/PROMPTS-church.md`.
 
 ```
-cd C:\Users\Lenovo\Hermes\projects\games\arek-w-chlopkowie
+cd C:\Users\Lenovo\Hermes\projects\games\chlopkow-legends
 git fetch origin
 git checkout claude/determined-mccarthy-b9096e
 git pull

@@ -1,6 +1,6 @@
 # Development
 
-This document keeps the technical notes for CHŁOPKÓW LEGENDS (earlier CHŁOPKÓW POLONIA; the repository was renamed from `chlopkow-bolonia`, and the old Pages addresses redirect here). The game runs in a modern browser on desktop or phone. Its game logic is plain JavaScript without a build step. Entering play starts the Nostr arrival log and loads pinned nostr-tools from a CDN, even if the chat panel is minimized. The name form explains that the name and arrival become public.
+This document keeps the technical notes for CHŁOPKÓW LEGENDS (earlier CHŁOPKÓW POLONIA; the repository was renamed from `chlopkow-bolonia` on 2026-11-27, and the old Pages address https://itstomekk.github.io/chlopkow-bolonia/ redirects here, keeping path, query and hash). The game runs in a modern browser on desktop or phone. Its game logic is plain JavaScript without a build step. Entering play starts the Nostr arrival log and loads pinned nostr-tools from a CDN, even if the chat panel is minimized. The name form explains that the name and arrival become public.
 
 ## Controls
 

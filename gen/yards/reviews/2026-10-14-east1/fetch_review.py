@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MAIN = Path("C:/Users/Lenovo/Hermes/projects/games/arek-w-chlopkowie/gen/yards/reviews/2026-10-14-east1")
+MAIN = Path("C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends/gen/yards/reviews/2026-10-14-east1")
 API = "https://chlopkow-api.kolotom.workers.dev"
 RID = "yard-east-v3"
 ORIGIN = "https://itstomekk.pages.dev"
