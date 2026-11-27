@@ -165,6 +165,10 @@ Moved here from the README. Parameters handled by `docs/js/devtools.js` (inert w
 | `?x=1243&y=901` | Teleport to map coordinates. Takes precedence over `?go`. |
 | `?debug=1`, `?bison=1`, `?lang=en`, `?music=0` | Place circles, bison visit, English version, no music. |
 | `?dog=wajper` | Alternative companion dog (default Frodo). |
+| `?winter=1` | Local-only winter pilot in Tomek's selected region. Rounded, feathered boundary, optional snow map layers, spatial snowfall and transient footprints; wind/crunch follow the existing K audio mute control. No simulation/collision/save changes. Combine with `?play=world` for a throwaway save. |
+
+Winter preview: `http://127.0.0.1:6906/index.html?winter=1&play=world&dev=1`.
+Only the small plugin shell is eager. Region metadata/mask and alternate map images load only with `winter=1`; a missing or geometrically stale pack falls back atomically to the normal map. Source export is kept intact under `gen/winter-zone/selection-original.json`; smoothing is a separate output. Runtime details and verified tests are in `plans/2026-10-27-winter-zone.md`.
 
 A throwaway save lives only in the tab's memory: the real browser save stays untouched, scores do not go to the global board, and the entry is not announced on Nostr.
 

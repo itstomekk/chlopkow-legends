@@ -2144,8 +2144,9 @@ function drawFrodo(sx, sy, s) {
     })));
     PLAYABLE_CHARACTERS.forEach(loadPoses);
     PLAYABLE_CHARACTERS.forEach(id => load(`img/poses/${id}_portrait.png`).then(img => { PORTRAITS[id] = img; }, () => { }));   // non-blocking; a missing portrait keeps the walk frame
+    const winterArt = window.ARK_WINTER ? await window.ARK_WINTER.loadMap(load, MAP) : null;
     const loaded = await Promise.all([
-      load('img/map_ground.png'), load('img/map_objects.png'), load('img/map_collide.png'),
+      winterArt ? winterArt.ground : load('img/map_ground.png'), winterArt ? winterArt.objects : load('img/map_objects.png'), load('img/map_collide.png'),
       load('img/map_terrain.png'),
       load('img/npcs.png'), load(DOG.walk),
       document.fonts.load('20px PixelifySans', 'ŁŚĆŻ'),

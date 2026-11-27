@@ -23,6 +23,12 @@ The previous phase's plan (village assets + cemetery archive) is in `_archive/20
 
 ## Active phase: Chłopków Bolonia, staged local integration
 
+### Local winter pilot (2026-10-27)
+
+- [x] Preserve Tomek's exact `edits.json` / `zima` selection and produce a separately rounded, editor-compatible export. This pilot does not decide the future east-to-west winter front or season triggers.
+- [x] Implement local `feat/winter-zone-local` worktree, based on `4eeb49a`: rounded boundary, inside-only feather, separate snowy ground/object layers, snowfall, footprints and synthesized winter sound. Opt-in `?winter=1`; no commit or publication.
+- [x] Verify all 14 geometry/asset tests with full deterministic regeneration, five Node runtime tests and isolated Firefox behavior on desktop/mobile, including normal URL and missing-mask fallback. Review screenshots; keep visual polish and production loading/memory review open. Details: `plans/2026-10-27-winter-zone.md`. Full game suite not run.
+
 ### Safe release batch (2026-10-18)
 
 - [x] Separate the completed ZOSIA, WAJPER/Frodo companion, ERNEST captain-cap and church-stage changes from the dirty canonical checkout into a clean worktree based on `origin/main` (`f713a98`). Preserve local work and exclude private reference photos, SANKI, map tiling, unfinished parallax and promotional experiments.
