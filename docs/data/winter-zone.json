@@ -3523,7 +3523,7 @@
     ]
    },
    "objects": {
-    "changed_pixels": 186396,
+    "changed_pixels": 289376,
     "bbox": [
      2459,
      0,
@@ -3532,15 +3532,15 @@
     ]
    }
   },
-  "runtime_s": 144.7
+  "runtime_s": 144.4
  },
  "assetSha256": {
-  "ground": "8c3eb68f6fe8034b2125017d08be1dc401b9e4de91f0d4dcbd2b18a11757714c",
-  "objects": "1269f0f8e4e37ef53302d2c1edf79ae280410f432fee1e976e3389052b7250d5",
+  "ground": "68f3be3d7f5da55636ee05bfefae0849f6678fd9779f28c9c6a6ec1a3932f80d",
+  "objects": "20a851cb9a3c5802b6a8beb88eab3040d58fcdf821bc6e5fc4df5d4bfbceace3",
   "mask": "13131b6e4191c8ccf2bdeafd14145d652d48f24187c01c46a3bb267300101dd0"
  },
  "sourceSha256": {
-  "ground": "0a5e55fd6f6027de7eebcf22c73ca528522deea20fb1f974bef2282b91acef14",
-  "objects": "8d8d6475a764671985da1b74df50e02f2cd4d51a3e9e6422ac6e7432fbf317ef"
+  "ground": "8279f6e22cd03ec9695ac8ad491ab16f07e0b823c033d40847c8b862a2f1cdb1",
+  "objects": "d0786c33c8bf76600d5050a2adfb3aa42aeb4b58f9a9a8f934812a7eec820bcb"
  }
 }

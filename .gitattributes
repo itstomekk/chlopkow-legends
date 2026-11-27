@@ -1,0 +1,2 @@
+# Byte-exact source kept for the winter zone (test/winter_zone_assets_test.py checks its SHA-256)
+gen/winter-zone/selection-original.json -text
