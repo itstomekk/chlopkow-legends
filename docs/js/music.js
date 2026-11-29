@@ -17,6 +17,7 @@
 'use strict';
 (() => {
   const OFF_PARAM = new URLSearchParams(location.search).get('music') === '0';
+  const DIRECT_SLED = new URLSearchParams(location.search).get('play') === 'sanki';
   const MUTE_KEY = 'arek-music-muted';
   let muted = OFF_PARAM; try { if (localStorage.getItem(MUTE_KEY) === '1') muted = true; } catch (e) { }
 
@@ -408,12 +409,26 @@
     const rate = Math.max(MAIN_RATE_MIN, Math.min(TEMPO.max, mainTrackRate()));
     if (Math.abs(mainTrack.playbackRate - rate) > .01) { mainTrack.preservesPitch = true; mainTrack.playbackRate = rate; }
   }
+  // Sled jumping owns its own snow/wind effects. Suppress this music engine only,
+  // without changing the saved mute choice or suspending the sled's AudioContext.
+  let musicSuppressed = false;
+  function setMusicSuppressed(value) {
+    if (!ac || !master || value === musicSuppressed) return;
+    musicSuppressed = value;
+    const now = ac.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(value || muted ? 0 : .45, now + .1);
+  }
   function tick() {
     updateTempo();
     syncMainTrackRate();
     if (!ac || rendering || ac.state !== 'running') return;
     if (PICK) {
-      const zone = PICK();                                   // 'title' | 'main' | a procedural song name
+      const zone = PICK();                                   // 'title' | 'main' | 'silent' | a procedural song name
+      const silent = zone === 'silent';
+      setMusicSuppressed(silent);
+      if (silent) { setMainTrack(null); setSynthEnabled(false); return; }
       const recorded = zone === 'title' || zone === 'main';
       setMainTrack(recorded ? zone : null);
       setSynthEnabled(!recorded);
@@ -443,7 +458,7 @@
   }
   // a short cue whenever the scene changes the song, so the change is clearly heard
   function sting(from, to, now) {
-    if (muted) return; const t = now + .05;
+    if (muted || musicSuppressed) return; const t = now + .05;
     if (SCENE_START && to === 'krakowiak') { SCENE_START = false; jingle(); return; }   // game start: "hej!" fanfare
     if (!from) return;
     if (to === 'choral') { VOICE.bell({ out: master, m: midi('D5') }, t); VOICE.bell({ out: master, m: midi('A4') }, t + 1.1); }
@@ -454,7 +469,7 @@
   let SCENE_START = true;
   let ICON = null;   // bottom-right note icon rect, set by the HUD hook
   function bark() {   // "hau!": a falling nasal square yelp through a mouth-like band-pass, plus breath noise
-    if (!ac || muted || rendering) return; const t = ac.currentTime + .01;
+    if (!ac || muted || rendering || musicSuppressed) return; const t = ac.currentTime + .01;
     const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
     o.setPeriodicWave(waves.p25); o.frequency.setValueAtTime(420, t); o.frequency.linearRampToValueAtTime(620, t + .03); o.frequency.exponentialRampToValueAtTime(260, t + .16);
     f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1500, t + .04); f.frequency.exponentialRampToValueAtTime(600, t + .16);
@@ -463,17 +478,17 @@
     noise(master, t, .06, .1, 'bandpass', 1400);
   }
   function jingle() {   // "hej!" fanfare: rising G-major arpeggio and a stamp
-    if (!ac || muted || rendering) return; duck(1.3); const t = ac.currentTime + .05, s = .09;
+    if (!ac || muted || rendering || musicSuppressed) return; duck(1.3); const t = ac.currentTime + .05, s = .09;
     ['G4', 'B4', 'D5', 'G5', 'B5', 'D6'].forEach((n, i) => tone(master, 'p25', midi(n), t + i * s, s * .95, .13, { r: .02 }));
     tone(master, 'p25', midi('G6'), t + 6 * s, s * 4, .13, { vib: 18, r: .2 }); tone(master, 'p12', midi('D6'), t + 6 * s, s * 4, .07, { r: .2 });
     kick(master, t + 6 * s, .5); noise(master, t + 6 * s, .15, .15, 'bandpass', 2000);
   }
   function ding() {     // pickup blip
-    if (!ac || muted || rendering) return; const t = ac.currentTime + .01;
+    if (!ac || muted || rendering || musicSuppressed) return; const t = ac.currentTime + .01;
     tone(master, 'p25', midi('E6'), t, .06, .09, { r: .01 }); tone(master, 'p25', midi('B6'), t + .06, .12, .09, { r: .06 });
   }
   function hop() {      // jump "boing": a quick upward pulse sweep with a springy wobble
-    if (!ac || muted || rendering) return; const t = ac.currentTime + .005;
+    if (!ac || muted || rendering || musicSuppressed) return; const t = ac.currentTime + .005;
     const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
     o.setPeriodicWave(waves.p25); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(620, t + .11); o.frequency.exponentialRampToValueAtTime(430, t + .2);
     l.frequency.value = 28; lg.gain.value = 45; l.connect(lg); lg.connect(o.frequency);
@@ -486,7 +501,7 @@
   function setMuted(v) {
     muted = v; try { localStorage.setItem(MUTE_KEY, v ? '1' : '0'); } catch (e) { }
     if (mainTrack) mainTrack.muted = v;
-    if (ac) { const now = ac.currentTime; master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(v ? 0 : .45, now + .25); }
+    if (ac) { const now = ac.currentTime; master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(v || musicSuppressed ? 0 : .45, now + .25); }
   }
   function unlock() {
     if (!initAudio()) return;
@@ -520,7 +535,7 @@
     return new Blob([out], { type: 'audio/wav' });
   }
 
-window.MUSIC = { renderWav, SONGS: Object.keys(SONGS), TITLE_TRACKS: [...TITLE_TRACKS], DEFAULT_TRACKS: [...DEFAULT_TRACKS], play(n) { unlock(); P.want = n; }, get current() { return P.name; }, get muted() { return muted; }, setMuted, jingle, ding, bark, hop, get state() { return ac ? ac.state : 'none'; }, get tempo() { return tempo; }, get mainTrackRate() { return mainTrack ? mainTrack.playbackRate : null; }, get mainTrackSource() { return mainTrack ? mainTrack.src : null; }, get mainTrackEl() { return mainTrack; }, get mainTrackZone() { return mainTrackZone; }, get mainSrc() { return mainTrack ? mainTrack.src : null; }, get mainPlaying() { return mainTrack ? !mainTrack.paused && !mainTrack.ended : false; }, get mainMuted() { return mainTrack ? mainTrack.muted : null; }, get busGain() { return bus ? bus.gain.value : null; }, get allMainEls() { return MAIN_ELS.map(t => ({ src: t.src, paused: t.paused, ended: t.ended })); }, MAIN_RATE_MIN, TEMPO, get iconRect() { return ICON ? { ...ICON } : null; } };
+window.MUSIC = { renderWav, SONGS: Object.keys(SONGS), TITLE_TRACKS: [...TITLE_TRACKS], DEFAULT_TRACKS: [...DEFAULT_TRACKS], play(n) { unlock(); P.want = n; }, get current() { return P.name; }, get muted() { return muted; }, setMuted, jingle, ding, bark, hop, get state() { return ac ? ac.state : 'none'; }, get tempo() { return tempo; }, get mainTrackRate() { return mainTrack ? mainTrack.playbackRate : null; }, get mainTrackSource() { return mainTrack ? mainTrack.src : null; }, get mainTrackEl() { return mainTrack; }, get mainTrackZone() { return mainTrackZone; }, get mainSrc() { return mainTrack ? mainTrack.src : null; }, get mainPlaying() { return mainTrack ? !mainTrack.paused && !mainTrack.ended : false; }, get mainMuted() { return mainTrack ? mainTrack.muted : null; }, get busGain() { return bus ? bus.gain.value : null; }, get musicSuppressed() { return musicSuppressed; }, get musicGain() { return master ? master.gain.value : null; }, get allMainEls() { return MAIN_ELS.map(t => ({ src: t.src, paused: t.paused, ended: t.ended })); }, MAIN_RATE_MIN, TEMPO, get iconRect() { return ICON ? { ...ICON } : null; } };
 
   /* ------------------------------------------------------------------ game glue */
   window.addEventListener('ark-ready', () => {
@@ -540,6 +555,9 @@ window.MUSIC = { renderWav, SONGS: Object.keys(SONGS), TITLE_TRACKS: [...TITLE_T
       return (inJazz = Math.hypot(A.P.x - J.x, A.P.y - J.y) < J.r + (inJazz ? 40 : 0));
     };
     const pick = () => {
+      const D = window.__devtools;
+      const directSledPending = DIRECT_SLED && (!D || D.playStatus === 'pending');
+      if (directSledPending || (A.board && A.board.ui && A.board.ui.id === 'sanki')) return 'silent';
       const sc = A.scene;
       if (sc === 'title') return 'title';   // the printed Polka Dziadek is the entrance screen only
       if (A.room && (A.room.kind === 'crypt' || A.room.kind === 'tunnel')) return 'krypta';   // the crypt and the tunnel below it share one song

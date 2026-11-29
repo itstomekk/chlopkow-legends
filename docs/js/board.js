@@ -17,7 +17,9 @@
      preview(canvas, opts)  paints a small thumbnail under the board-wide selects (repainted when one changes);
      records: false  turns the whole record layer off for that board: no tries/best/medal/history in Q.mg, no top 10, no global board, no
      PRZECIĘTNIAK (average-based) computer, no medal/record marks on the flag, quest log or result screen; the results screen is just the
-     final ranking. Old saved records of such a board are removed when its lobby opens. */
+     final ranking. Old saved records of such a board are removed when its lobby opens.
+     sharedControls: true  lets human players share one control scheme (turn-based boards such as the sled jumping);
+     game.pointer also receives the raw PointerEvent as a 5th argument;   game.dispose() (optional) is called once when its run ends;   gamepad buttons A / B (X) arrive as the 'jump' / 'tele' actions. */
 'use strict';
 window.ARK_BOARDS = window.ARK_BOARDS || {};
 window.ARK_BOARD_REGISTER = def => { window.ARK_BOARDS[def.id] = def; };
@@ -214,7 +216,7 @@ window.addEventListener('ark-ready', () => {
       const n = +p.ctrl.slice(3) - 1, gp = pads && pads[n]; if (!gp) continue;
       const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0;
       const ay = gp.axes[1] || 0;
-      const st = { left: b(4) || b(6) || b(14) || ax < -.6, right: b(5) || b(7) || b(15) || ax > .6, up: b(12) || ay < -.6, down: b(13) || ay > .6, fire: b(0) || b(1) || b(2) }, prev = padPrev[n] || {};
+      const st = { left: b(4) || b(6) || b(14) || ax < -.6, right: b(5) || b(7) || b(15) || ax > .6, up: b(12) || ay < -.6, down: b(13) || ay > .6, fire: b(0) || b(1) || b(2), jump: b(0), tele: b(1) || b(2) }, prev = padPrev[n] || {};
       for (const a of ui.def.actions) if (st[a] && !prev[a]) events.push({ slot: p.slot, action: a });
       padPrev[n] = st;
     }
@@ -270,7 +272,7 @@ window.addEventListener('ark-ready', () => {
     const act = ui.slots.filter(s => s.type !== 'off');
     if (!act.some(s => s.type === 'human')) return T.errHuman;
     const used = {};
-    for (const s of act) if (s.type === 'human') { if (used[s.ctrl]) return T.errSame + schemeLabel(ui.def, s.ctrl); used[s.ctrl] = 1; }
+    if (!ui.def.sharedControls) for (const s of act) if (s.type === 'human') { if (used[s.ctrl]) return T.errSame + schemeLabel(ui.def, s.ctrl); used[s.ctrl] = 1; }   // turn-based boards: players may share a scheme
     const so = ui.def.slotOption;
     if (so) { const seen = {}; for (const s of act) { if (seen[s[so.key]]) return T.errSub + (so.values(PL).find(v => v[0] === s[so.key]) || [0, s[so.key]])[1]; seen[s[so.key]] = 1; } }
     return null;
@@ -380,10 +382,11 @@ window.addEventListener('ark-ready', () => {
       if (!run || run.phase === 'done' || !run.game.pointer) return;
       const p = run.players.find(q => !q.cpu && q.ctrl === 'touch'); if (!p) return;
       e.preventDefault(); if (kind === 'down' && cvs.setPointerCapture) { try { cvs.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ } }
-      const [x, y] = toBoard(e); run.game.pointer(kind, x, y, p);
+      const [x, y] = toBoard(e); run.game.pointer(kind, x, y, p, e);   // the raw event too: button / isPrimary / pointerType
     };
     cvs.addEventListener('pointerdown', forward('down')); cvs.addEventListener('pointermove', forward('move'));
     cvs.addEventListener('pointerup', forward('up')); cvs.addEventListener('pointercancel', forward('up'));
+    if (def.pointer) cvs.addEventListener('contextmenu', e => e.preventDefault());   // the right button is a game control there
     root.append(lobby, cvs); document.body.appendChild(root);
     if (!recOn(def)) { try { localStorage.removeItem(topKey(def)); if (A.Q && A.Q.mg && A.Q.mg[def.id]) { delete A.Q.mg[def.id]; A.save(); } } catch (e) { /* private mode */ } }
     ui = { def, root, lobby, cvs, cx: cvs.getContext('2d'), slots: loadSlots(def), opts: loadOpts(def), openedAt: performance.now() };
@@ -414,6 +417,7 @@ window.addEventListener('ark-ready', () => {
     for (const p of players) atlas(p.atlas);
     if (recOn(def)) { const r0 = rec(def); r0.tries++; A.save(); }
     const api = { A, PL, W, H, players, opts: { ...ui.opts }, drawSprite, atlas, sfx, down: (p, a) => isDown(p, a), keyLabel: (p, a) => (def.keys[p.ctrl] ? keyName(def.keys[p.ctrl][a]) : (a === 'left' ? 'LB' : 'RB')) };
+    endRun();   // ENTER / R after the results starts a fresh run
     run = { def, players, game: def.create(api), phase: 'count', t: 0, time: 0, doneT: 0, results: null, cpuBase: base, cpuSource: ref.source, cpuTrace: ref.trace };
     held.clear(); events.length = 0;
     showLobby(false); resize(); ui.cvs.focus();
@@ -447,10 +451,12 @@ window.addEventListener('ark-ready', () => {
     run.results = res; run.phase = 'done'; run.doneT = 0;
     submitGlobal(def, res);
   }
-  function toLobby() { run = null; held.clear(); events.length = 0; if (raf) cancelAnimationFrame(raf); raf = 0; if (ui) { showLobby(true); renderLobby(); const st = ui.lobby.querySelector('#board-start'); if (st) st.focus(); } }
+  // a game may hold resources (sounds); it gets one dispose() call when its run ends
+  function endRun() { if (run && run.game && typeof run.game.dispose === 'function') { try { run.game.dispose(); } catch (e) { /* keep closing */ } } run = null; }
+  function toLobby() { endRun(); held.clear(); events.length = 0; if (raf) cancelAnimationFrame(raf); raf = 0; if (ui) { showLobby(true); renderLobby(); const st = ui.lobby.querySelector('#board-start'); if (st) st.focus(); } }
   function back() { if (run) toLobby(); else close(); }
   function close() {
-    run = null; if (raf) cancelAnimationFrame(raf); raf = 0;
+    endRun(); if (raf) cancelAnimationFrame(raf); raf = 0;
     if (ui) ui.root.remove(); ui = null; held.clear(); events.length = 0;
   }
 

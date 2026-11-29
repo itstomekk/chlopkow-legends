@@ -10,6 +10,10 @@ This copy is `feat/tanks-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/
 
 - [x] Artillery feedback is implemented: explained score-based draft, 28 Polish weapon names/descriptions with distinct SVG icons, readable system font, viewport-sized battlefield, real fullscreen, mouse/touch aiming, wind controls and improved tractor artwork. Power remains 0..100; classic draft, ten volleys and four total moves remain intact.
 - [x] 109 Node contracts passed through `test/tanks_unit_test.py`. `tanks_test.py` passed in Firefox and Chromium, including real fullscreen, mouse projection, complete match, CPU and mobile controls. `tanks_loading_test.py` passed. Parent corrected two seed/timing errors in the test: backward aim outside the canvas and asynchronous inspection after an instant shot finished.
+This copy is `feat/sanki-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends-sanki-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
+
+- [x] Sled feedback is implemented: hills K-70/100/140, actively held lean with visible pose/gauge, fixed rider camera, stronger measurable wind, drifting snow and contact/air/landing sound effects. Advertising boards removed. Village music is suppressed only while the sled is open; its saved preference is unchanged and music resumes on exit.
+- [x] `sanki_physics_test.js`, isolated `sanki_board_test.py` and `board_music_isolation_test.py` passed. Default hill measured 115.7 m / 4.79 s vs baseline 66.3 m / 3.31 s. Real keyboard/mouse/touch lean, windsock/snow direction and nonzero effects audio with music suppressed were verified. Metrics and screenshots: `gen/sanki-feedback/`, parent screenshots: `gen/parent-review/`.
 - [x] Serve the verified builds through the local hub `http://127.0.0.1:8826/`; all 14 launcher links and exact served feedback bytes verified.
 - [ ] Await Tomek's hands-on playtest. Integration/publication requires a separate explicit request. No commit, push, merge or deploy performed.
 

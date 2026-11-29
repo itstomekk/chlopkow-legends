@@ -1,0 +1,110 @@
+OK   wapnica: the CPU autopilot lands at every skill ([44.63, 67.14, 79.93])
+OK   wapnica K-70 HS-80: skill orders the distance, weakest > 0.5 K, best <= 1.05 HS ([44.63, 67.14, 79.93])
+OK   wapnica: head wind carries further than tail wind ([64.1, 74.88])
+OK   soltys: the CPU autopilot lands at every skill ([65.63, 94.93, 115.73])
+OK   soltys K-100 HS-115: skill orders the distance, weakest > 0.5 K, best <= 1.05 HS ([65.63, 94.93, 115.73])
+OK   soltys: head wind carries further than tail wind ([98.53, 118.47])
+OK   mamut: the CPU autopilot lands at every skill ([86.82, 125.57, 159.17])
+OK   mamut K-140 HS-160: skill orders the distance, weakest > 0.5 K, best <= 1.05 HS ([86.82, 125.57, 159.17])
+OK   mamut: head wind carries further than tail wind ([125.39, 151.46])
+OK   three hills simulated (['wapnica', 'soltys', 'mamut'])
+OK   node physics test (test/sanki_physics_test.js): leaning, flight time, wind
+OK   sanki.js: no club / bakery advertising board names ([])
+OK   sanki-core.js: no club / bakery advertising board names ([])
+OK   sanki-art.js: no club / bakery advertising board names ([])
+OK   sanki-sound.js: no club / bakery advertising board names ([])
+OK   sanki-game.js: no club / bakery advertising board names ([])
+OK   before the lobby opens, sanki-core.js / sanki-game.js are not loaded
+OK   titles PL/EN
+OK   flag venue = half way from the rectory to the river, read from map.json: {'x': 2554, 'y': 5197} (expected {'x': 2554, 'y': 5197})
+OK   the flag stands on open ground (collision mask)
+OK   exactly one interaction at the flag: ['sanki']
+OK   E at the flag opens the lobby
+OK   opening the lobby loads the four game files (core, art, sound, game)
+OK   lobby hill names match the physics core hills
+OK   lobby picks a hill or random (bigger hills K-70 / 100 / 140): ['GÓRKA NA WAPNICY K-70', 'SKOCZNIA SOŁTYSA K-100', 'MAMUT ZA ELEWATOREM K-140', 'LOSOWA']
+OK   keyboard and mouse/touch schemes offered (['kb1', 'kb2', 'kb3', 'kb4', 'touch', 'pad1', 'pad2', 'pad3', 'pad4'])
+OK   reopening reuses the loaded code (no second download)
+OK   a run starts with one human
+OK   skyline is built from real map objects east of the hill: 20 buildings, 18 trees
+OK   church and rectory stand south of the hill (behind the inrun) {'wx': -106, 'd': 29.5} {'wx': -67.5, 'd': 13.5}
+OK   the Melioranka lies north of the hill (67.5 m)
+OK   jumper waits at the gate of the K-100 (gate)
+OK   nobody moves until the player presses the jump key
+OK   Space ~0.175 s before the edge = full takeoff push (q 1, pressed 4.11 m before the edge)
+OK   leaning with ArrowDown and landing with Space: landed on both runners (landed, )
+OK   a good jump reaches near K-100 / HS-115: 120.63 m (the K-60 of the baseline reached 67.5 m)
+OK   sounds: start bell, takeoff, landing, applause (['bell', 'takeoff', 'land', 'cheer'])
+OK   distance + 3 middle judges: 148.9 pts, style 52
+OK   Enter = hand-up landing, better style (57 vs 52; vn 2.9, prepared 0.30 s before, shaky False)
+OK   no takeoff press = dead drop, short jump (37.32 m vs 120.63 m, q 0)
+OK   no landing press = fall (noland)
+OK   a fall makes the crowd go oooh
+OK   leaving the run stops its sounds (dispose)
+OK   diving too far forward = a much shorter flight (73.52 vs 120.63 m)
+OK   sitting up = a much shorter flight (86.35 vs 120.63 m)
+OK   pressing far too early = the sled leaves before the edge, short jump (q 0.60, 32.77 m)
+OK   two humans may share the same keys (turn-based board)
+OK   series 1 in slot order [0, 1, 2, 3]
+OK   series 2 goes worst-first: [1, 2, 3, 0] with totals [96.5, 99.5, 104, 130]
+OK   the competition ends with 4 results (done)
+OK   everyone jumped twice
+OK   the landing player stands, the non-landing one falls, on the same shared keys
+OK   PRZECIĘTNIAK lands near its benchmark: 205.5 vs 205.0 for two jumps
+OK   results ranked by points [243.5, 219.5, 205.5, 199]
+OK   save: one try, points, two human results ([243.5, 219.5])
+OK   quest log lists the minigame
+OK   the next PRZECIĘTNIAK is the average of the human results
+OK   a left click at the gate pushes off
+OK   the mouse held 30 px below the takeoff point leans the rider forward (-0.00 -> 0.31 rad in 0.36 s, against the backward drift)
+OK   mouse-flown K-140 jump, right button = hand-up landing (156.56 m, tele, fell=False )
+OK   real keyboard: Space at the gate and again just before the edge = takeoff (q 0.9821428571428573)
+OK   real ArrowDown held 0.3 s: lean -0.01 -> 0.22 rad (+0.23, against the backward drift)
+OK   the rider's drawn pose angle changed 25.0 deg (sled 14.2 -> 1.3, rider on the sled 0.7 -> -11.4)
+OK   HUD gauge shows the physics angle: 12.6 deg vs 12.6 deg, state fwd
+OK   keys released 1.0 s: the rider tipped back by himself 0.24 -> -0.15 rad (gauge state back)
+OK   real mouse: click at the gate and again just before the edge = takeoff (q 0.892857142857143)
+OK   real mouse 32 px below the takeoff point for 0.3 s: lean -0.01 -> 0.21 rad, pose 25.0 deg
+OK   the pointer above the takeoff point pulls the rider back 0.21 -> -0.02 rad
+OK   mouse path: HUD gauge shows the same angle as the physics
+OK   hands off the lean keys: 78.71 m vs 119.37 m held (-34%, baseline was -0.4%)
+OK   hands off: the lean ends at -0.75 rad (backward)
+     view samples 600: rider x 600.0..600.0, y 303.1..304.9, max step x 0.00 y 1.76 px
+OK   rider screen x is rigid from inrun to landing: 0.00 px spread over 600 ticks
+OK   rider screen y stays in the middle band (y 303..305 of 540)
+OK   no camera jumps: largest step per tick x 0.00 px, y 1.76 px
+     head +3: 134.36 m  head 3.02 m/s sock 0.84 drift 72 px/s | tail -3: 96.89 m  head -2.98 sock 0.83 drift -72 px/s
+OK   HUD wind value follows the live wind (3.0 / -3.0 m/s)
+OK   windsock flies level in a strong wind and points the opposite way for tail wind (1 / -1)
+OK   snow drifts with the wind on screen: 72 px/s (head) vs -72 px/s (tail)
+OK   wind changes the flight: head +3 m/s 134.36 m vs tail -3 m/s 96.89 m (>= 12% of HS)
+OK   snow spray off the runners on the inrun (21 emitted, 11 alive)
+OK   takeoff puff and snow shed in the air (1 burst, 58 wake particles)
+OK   touchdown burst and spray in the landing slide (2 bursts, spray 108 -> 136)
+OK   no advertising billboards in the scenery (debug.billboards == 0, no board names in the sources)
+OK   the sled's AudioContext is running (running), not muted, with music suppressed
+OK   no snow hiss at the gate (hiss gain 0, contact False)
+OK   the ambient wind is louder in a 3 m/s head wind (breeze gain 0.0629 vs 0.0105 at 0 m/s)
+OK   inrun: snow hiss on, gain 0.1039, rms 0.01961, air wind off (0)
+OK   flight: air wind gain 0.1813, head-wind whistle 0.048, hiss off (0), rms 0.06318
+OK   landing slide: snow hiss back (gain 0.1208, speed 10.7 m/s, rms 0.02922)
+OK   next jump waits at the gate: hiss off again (0)
+OK   one-shots fired: ['bell', 'takeoff', 'land', 'ooh']
+OK   leaving the run stops the sounds
+OK   the music mute switch (K) also silences the sled effects (documented behaviour)
+OK   liquid war still refuses two humans on the same keys
+OK   sprint descriptor unchanged
+OK   sprint still starts
+OK   closing removes the overlay and the run
+OK   on a touch device the first human defaults to touch
+OK   mobile lobby has no horizontal overflow [True, True]
+OK   a tap pushes off on a phone
+OK   mobile competition reaches the results
+OK   no page errors on mobile []
+OK   a finger dragged down in the air leans the rider (-0.00 -> 0.25 rad) and does NOT land him (flight)
+OK   lifting the finger after a drag does not start the landing either
+OK   a tap in the air presses the landing (both runners, on release)
+OK   no page errors []
+OK   no failed requests []
+
+FAILED: none
