@@ -39,6 +39,7 @@ async def main():
             await route.continue_()
 
         await page.route("**/img/map_ground.png", delay_ground)
+        await page.route("**/img/map/g_*.png*", delay_ground)   # tile set: the first view's tiles gate the splash (legacy path: map_ground.png)
         await page.goto(URL, wait_until="domcontentloaded")
         assert await page.locator("#boot-splash").is_visible()
         assert not await page.evaluate("!!window.__game"), "logo appears before the game is ready"

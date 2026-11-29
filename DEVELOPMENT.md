@@ -67,11 +67,20 @@ gen/
   brand/build_brand_assets.py ← brand sign: cuts gen/brand/emblem-source.png (GPT Image art with the pixel wordmark baked in), writes docs/img/chlopkow-legends-logo.png, the favicon and the share card (plus copies under the old *-polonia* names)
 ```
 
+### Map memory (tiles)
+
+The game does not download or decode `docs/img/map_ground.png` / `map_objects.png` / `map_collide.png` any more (they would cost ~146 MB of RAM each,
+plus two full-size working canvases). `docs/js/map-tiles.js` loads the derived set in `docs/img/map/` built by `gen/build_map_tiles.py`:
+512 px ground tiles (LRU, forest texture baked per tile), an object atlas, 2-bit collision (`collide.bin`) and a prebuilt minimap.
+The full PNGs stay in `docs/img/` as the generator output and as the fallback: `?legacymap=1`, a missing manifest or a manifest that no longer
+matches `map.json` boots the old full-image path. `test/map_tiles_test.py` fails when the tile set is stale; `test/map_memory_probe.py` measures RAM and bytes.
+
 ### Rebuilding assets
 
 ```bash
 python osm/render_map.py      # map layers + map.json  (needs numpy, pillow)
 python osm/place_items.py     # items.json
+python gen/build_map_tiles.py # docs/img/map/*: ground tiles, object atlas, packed collision, minimap (run after every render_map.py; needs numpy, pillow, playwright)
 python gen/slice_sheet.py     # Arek atlas (needs scipy)
 python gen/build_npcs.py      # NPC atlas
 python gen/build_frodo.py     # Frodo atlas (needs numpy, scipy, pillow)

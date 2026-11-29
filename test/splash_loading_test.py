@@ -20,6 +20,7 @@ async def main():
             await route.continue_()
 
         await page.route("**/img/map_ground.png", delay_ground)
+        await page.route("**/img/map/g_*.png*", delay_ground)   # tile set: the first view's tiles gate the splash (legacy path: map_ground.png)
         await page.goto(URL, wait_until="domcontentloaded")
         boot = page.locator("#boot-splash")
         assert await boot.count() == 1, "HTML must paint the boot splash before game.js finishes init"

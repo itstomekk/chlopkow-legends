@@ -254,6 +254,8 @@
   const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
   const MEMORY_PATHS = ['img/memories/procession.png', 'img/memories/memorial.png', 'img/memories/wooden_cross.png'];
   let MAP, GROUND, OBJ, SOLID, SPR, PLAYER_SHEETS = {}, MINI, NPCIMG, DOGIMG, FRODO_IDLE = null, TRASH_IMG = null, ITEMS, MEMORY_ART = [], FOREST_STATS = null;
+  // Outdoor map in low-memory form (docs/js/map-tiles.js, built by gen/build_map_tiles.py); null = full-image path (?legacymap=1 or missing tiles).
+  let TILES = null, OBJ_SRC = null;
   let ROOM = null, OUT = null, trans = null, shopGame = null;   // OUT: the village to return to (always the village, so save() is right at any depth)
   const STACK = [];   // room stack: frames of the rooms ABOVE the current one (church -> crypt -> tunnel gives [church, crypt] while in the tunnel); leaveRoom pops one level
 
@@ -1226,7 +1228,7 @@
     x |= 0; y |= 0;
     if (x < 4 || y < (MAP.top ?? 40) || x >= MAP.w - 4 || y >= MAP.h - 2) return true;
     if (HOOKS.solidAt.some(f => f(x, y, air))) return true;
-    const v = SOLID[y * MAP.w + x];
+    const v = SOLID.packed ? MapTiles.solidValue(SOLID, x, y) : SOLID[y * MAP.w + x];
     return air ? v === 2 : v !== 0;   // 2 = tall (walls, trees, ponds), 1 = low (fences, streams, hay) — clearable mid-air
   }
   function baleAt(x, y) { return BALES.some(b => Math.hypot(x - b.x, y - b.y) < 22); }
@@ -1937,7 +1939,8 @@ function drawFrodo(sx, sy, s) {
     const ox = Math.round(W / 2 - cx * zoom), oy = Math.round(H / 2 - cy * zoom);
     const sx0 = Math.max(0, Math.floor(-ox / zoom)), sy0 = Math.max(0, Math.floor(-oy / zoom));
     const sw = Math.max(1, Math.min(MAP.w - sx0, Math.ceil(W / zoom) + 2)), sh = Math.max(1, Math.min(MAP.h - sy0, Math.ceil(H / zoom) + 2));
-    ctx.drawImage(GROUND, sx0, sy0, sw, sh, ox + sx0 * zoom, oy + sy0 * zoom, sw * zoom, sh * zoom);
+    if (GROUND.draw) GROUND.draw(ctx, sx0, sy0, sw, sh, ox, oy, zoom, P.x, P.y);   // outdoor tiles
+    else ctx.drawImage(GROUND, sx0, sy0, sw, sh, ox + sx0 * zoom, oy + sy0 * zoom, sw * zoom, sh * zoom);
     const S = (x, y) => [ox + x * zoom, oy + y * zoom];
     lastCam = { ox, oy, zoom, S, toWorld: (px, py) => [(px - ox) / zoom, (py - oy) / zoom] };
     if (!ROOM) drawClouds(ox, oy, zoom, sx0, sy0, sw, sh);   // outdoor weather only, never over interiors
@@ -1946,7 +1949,10 @@ function drawFrodo(sx, sy, s) {
     // everything that stands on the ground, sorted by baseline
     const inView = (x, y) => x > sx0 - 60 && x < sx0 + sw + 60 && y > sy0 - 60 && y < sy0 + sh + 80;
     const draw = [];
-    for (const o of MAP.objects) if (o.x < sx0 + sw && o.x + o.w > sx0 && o.y < sy0 + sh && o.y + o.h > sy0) draw.push({ base: o.base, fn: () => ctx.drawImage(OBJ, o.x, o.y, o.w, o.h, ox + o.x * zoom, oy + o.y * zoom, o.w * zoom, o.h * zoom) });
+    for (const o of MAP.objects) if (o.x < sx0 + sw && o.x + o.w > sx0 && o.y < sy0 + sh && o.y + o.h > sy0) {
+      const at = OBJ_SRC && OBJ_SRC.get(o), srcX = at ? at[0] : o.x, srcY = at ? at[1] : o.y;   // atlas position (outdoor tiles) or the object's own map position
+      draw.push({ base: o.base, fn: () => ctx.drawImage(OBJ, srcX, srcY, o.w, o.h, ox + o.x * zoom, oy + o.y * zoom, o.w * zoom, o.h * zoom) });
+    }
     if (ROOM && ROOM.soltys) draw.push({ base: ROOM.soltys.y, fn: () => { const [a, b] = S(ROOM.soltys.x, ROOM.soltys.y); shadow(a, b, zoom, 8); if (window.CHURCH_ART.soltys) window.fitSprite(ctx, window.CHURCH_ART.soltys, a - 14 * zoom, b - 44 * zoom, 28 * zoom, 44 * zoom); else window.drawSoltys(ctx, a, b, zoom, time); ctx.imageSmoothingEnabled = false; } });
     else if (!ROOM) {
     ITEMS.apples.forEach((a, i) => { if (!Q.apples.includes(i) && inView(a.x, a.y)) draw.push({ base: a.y, fn: () => drawApple(...S(a.x, a.y), zoom) }); });
@@ -2145,8 +2151,9 @@ function drawFrodo(sx, sy, s) {
     PLAYABLE_CHARACTERS.forEach(loadPoses);
     PLAYABLE_CHARACTERS.forEach(id => load(`img/poses/${id}_portrait.png`).then(img => { PORTRAITS[id] = img; }, () => { }));   // non-blocking; a missing portrait keeps the walk frame
     const winterArt = window.ARK_WINTER ? await window.ARK_WINTER.loadMap(load, MAP) : null;
+    TILES = window.MapTiles && !winterArt ? await window.MapTiles.open({ params, MAP, load }) : null;   // winter zone (?winter=1) ships full-size snow images: legacy path
     const loaded = await Promise.all([
-      winterArt ? winterArt.ground : load('img/map_ground.png'), winterArt ? winterArt.objects : load('img/map_objects.png'), load('img/map_collide.png'),
+      TILES ? TILES.loadAssets() : Promise.all([winterArt ? winterArt.ground : load('img/map_ground.png'), winterArt ? winterArt.objects : load('img/map_objects.png'), load('img/map_collide.png')]),
       load('img/map_terrain.png'),
       load('img/npcs.png'), load(DOG.walk),
       document.fonts.load('20px PixelifySans', 'ŁŚĆŻ'),
@@ -2155,9 +2162,10 @@ function drawFrodo(sx, sy, s) {
         .then(names => Promise.all(names.map(k => load(`img/church/${k}.png`).then(i => { window.CHURCH_ART[k] = i; }, () => { })))),
       Promise.all(MEMORY_PATHS.map(load)),
     ]);
-    const [g, o, c, terrainImg, npcs, dog, _font, _churchArt, memories] = loaded;
+    const [mapImgs, terrainImg, npcs, dog, _font, _churchArt, memories] = loaded;
+    const [g, o, c] = TILES ? [null, null, null] : mapImgs;   // full-size images only on the legacy path
     MEMORY_ART = memories;
-    GROUND = g; OBJ = o; SPR = PLAYER_SHEETS[selectedCharacter] || PLAYER_SHEETS.arek; NPCIMG = npcs; DOGIMG = dog;
+    GROUND = g; OBJ = TILES ? mapImgs.atlas : o; OBJ_SRC = TILES ? mapImgs.objSrc : null; SPR = PLAYER_SHEETS[selectedCharacter] || PLAYER_SHEETS.arek; NPCIMG = npcs; DOGIMG = dog;
     Promise.all([load(DOG.poses), fetch(DOG.poses.replace(/\.png$/, '.json')).then(r => r.json())]).then(([img, meta]) => {   // optional idle poses (sit, lick...)
       DOG_POSE = Object.fromEntries(meta.poses.map((p, i) => [p, i])); FRODO_IDLE = img;
     }, () => { });
@@ -2168,91 +2176,42 @@ function drawFrodo(sx, sy, s) {
       const px = tx2.getImageData(0, 0, terrainImg.width, terrainImg.height).data; TERRAIN = { w: terrainImg.width, h: terrainImg.height, k: MAP.w / terrainImg.width, v: new Uint8Array(terrainImg.width * terrainImg.height) };
       for (let i = 0; i < TERRAIN.v.length; i++) TERRAIN.v[i] = px[i * 4];
     }
-    {   // C06: deterministic forest-floor texture polish (RUNTIME only - the
-        // generated docs/img/map_*.png stay byte-identical). The generator paints
-        // a flat #1f4f24 forest floor; here we bake low-contrast moss/litter tones
-        // plus coarse dappled shade onto floor pixels ONLY (canopy/trunk art is
-        // left untouched), with a fixed seed so every load reproduces the exact
-        // same texture. One-time init cost; the per-frame render path is unchanged.
-        const FLOOR = [31, 79, 36];   // #1f4f24 generator fill
-        const TONES = [[22, 58, 26], [24, 64, 29], [28, 71, 32], [30, 76, 35], [33, 80, 37],
-                       [35, 86, 40], [36, 83, 39], [38, 92, 42], [40, 88, 40], [42, 95, 45]];
-        const SEED = 0x2D06C029 | 0;   // fixed C06 seed
+    if (TILES) {   // ground tiles bake the same forest-floor texture per tile when they load
+      GROUND = TILES.ground = TILES.createGround(TERRAIN, () => MINI);
+    } else {
+        // C06: deterministic forest-floor texture polish (RUNTIME only - the generated
+        // docs/img/map_*.png stay byte-identical). The generator paints a flat #1f4f24
+        // forest floor; the shared MapTiles.bakeForestRegion adds low-contrast moss/litter
+        // tones plus coarse dappled shade onto floor pixels ONLY (canopy/trunk art is left
+        // untouched), with a fixed seed so every load reproduces the exact same texture.
         const FC_START = performance.now();
         const gw = g.width, gh = g.height;
         const gc = document.createElement('canvas');
         gc.width = gw; gc.height = gh;
         const gx = gc.getContext('2d');
         gx.drawImage(g, 0, 0);
-        const img = gx.getImageData(0, 0, gw, gh), d = img.data;
-        // cheap deterministic spatial hash (no PRNG stream, no call overhead): a
-        // full bake touches ~6.5M floor pixels, and each pixel needs ~3 draws
-        const draw = (x, y, salt) => {
-          let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(salt, 1442695041)) | 0;
-          h = Math.imul(h ^ h >>> 13, 1274126177) ^ SEED;
-          return ((h ^ h >>> 16) >>> 0) / 4294967296;
-        };
-        let touched = 0, outside = 0, canopyKept = 0;
-        let n = 0, sR = 0, sG = 0, sB = 0, ssR = 0, ssG = 0, ssB = 0, maxD = 0, baseExact = 0;
-        let fnv = 2166136261 >>> 0;
-        const distinct = new Set();
-        const note = (r, gg, b) => {
-          n++; sR += r; sG += gg; sB += b; ssR += r * r; ssG += gg * gg; ssB += b * b;
-          distinct.add((r >> 2) + ':' + (gg >> 2) + ':' + (b >> 2));
-          const dd = Math.abs(r - FLOOR[0]) + Math.abs(gg - FLOOR[1]) + Math.abs(b - FLOOR[2]);
-          if (dd > maxD) maxD = dd;
-          if (dd === 0) baseExact++;
-          fnv ^= r; fnv = Math.imul(fnv, 16777619) >>> 0;
-          fnv ^= gg; fnv = Math.imul(fnv, 16777619) >>> 0;
-          fnv ^= b; fnv = Math.imul(fnv, 16777619) >>> 0;
-        };
-        // terrain cells map to 4x4 art-res blocks with the generator's (2,2) offset
-        for (let ty = 0; ty < TERRAIN.h; ty++) {
-          const y0 = 2 + ty * 4;
-          if (y0 >= gh) break;
-          for (let tx = 0; tx < TERRAIN.w; tx++) {
-            if (TERRAIN.v[ty * TERRAIN.w + tx] !== 220) continue;
-            const x0 = 2 + tx * 4;
-            if (x0 >= gw) continue;
-            const vw = Math.min(4, gw - x0), vh = Math.min(4, gh - y0);
-            const dapple = draw(tx, ty, 1);      // coarse canopy shade per block
-            const dm = dapple < 0.30 ? 0.86 : dapple > 0.73 ? 1.06 : 1;
-            for (let yy = 0; yy < vh; yy++) for (let xx = 0; xx < vw; xx++) {
-              const ax = x0 + xx, ay = y0 + yy, pi = (ay * gw + ax) * 4;
-              const r = d[pi], gg = d[pi + 1], b = d[pi + 2];
-              // floor-classified pixels only: close to the flat fill, never canopy/trunk
-              if (r >= 60 || gg < 50 || gg > 100 || b >= 60 || gg - r <= 15) { canopyKept++; continue; }
-              if (draw(ax, ay, 2) >= 0.52) {
-                const t0 = TONES[(draw(ax, ay, 3) * TONES.length) | 0];
-                const j = ((draw(ax, ay, 4) - 0.5) * 7) | 0;
-                // stay inside the floor colour box so every written pixel remains
-                // floor-classified and the bake never touches canopy/trunk art
-                d[pi] = Math.min(59, Math.max(0, ((t0[0] + j) * dm) | 0));
-                d[pi + 1] = Math.min(100, Math.max(50, ((t0[1] + j) * dm) | 0));
-                d[pi + 2] = Math.min(59, Math.max(20, ((t0[2] + (j >> 1)) * dm) | 0));
-              }
-              if (n < 900000) note(d[pi], d[pi + 1], d[pi + 2]);
-              touched++;
-            }
-          }
-        }
+        const img = gx.getImageData(0, 0, gw, gh);
+        const st = MapTiles.newStats();
+        MapTiles.bakeForestRegion(img.data, 0, 0, gw, gh, gw, gh, TERRAIN, st);
         gx.putImageData(img, 0, 0);
         GROUND = gc;   // rendered ground is now the baked canvas (per-frame same as before)
-        FOREST_STATS = {
-          seed: '0x2D06C029', floorTouched: touched, outsideForest: outside, canopyKept,
-          buildMs: performance.now() - FC_START, sampled: n,
-          floorMean: [sR / n, sG / n, sB / n],
-          floorStdev: [Math.sqrt(ssR / n - (sR / n) ** 2), Math.sqrt(ssG / n - (sG / n) ** 2), Math.sqrt(ssB / n - (sB / n) ** 2)],
-          distinctColors: distinct.size, baseExactShare: baseExact / n, cohesionMax: maxD, fnv,
-        };
+        FOREST_STATS = { ...MapTiles.finishStats(st), buildMs: performance.now() - FC_START };
     }
     NPC_HOME = Object.fromEntries(ITEMS.npcs.filter(n => !n.secret).map(n => [n.id, { x: n.x, y: n.y }]));
-    const tc = document.createElement('canvas'); tc.width = MAP.w; tc.height = MAP.h;
-    const tx = tc.getContext('2d', { willReadFrequently: true }); tx.drawImage(c, 0, 0);
-    const d = tx.getImageData(0, 0, MAP.w, MAP.h).data; SOLID = new Uint8Array(MAP.w * MAP.h);
-    for (let i = 0; i < SOLID.length; i++) { const v = d[i * 4]; SOLID[i] = v > 200 ? 2 : v > 64 ? 1 : 0; }
-    MINI = document.createElement('canvas'); MINI.width = 400; MINI.height = Math.round(400 * MAP.h / MAP.w);
-    const mx = MINI.getContext('2d'); mx.drawImage(g, 0, 0, MINI.width, MINI.height); mx.drawImage(o, 0, 0, MINI.width, MINI.height);
+    if (TILES) {   // packed 2-bit collision, prebuilt minimap
+      SOLID = mapImgs.solid;
+      // Same pixels as before, and also a canvas as before: the browser filters a canvas and an <img> differently when the minimap is drawn scaled.
+      MINI = document.createElement('canvas'); MINI.width = mapImgs.mini.width; MINI.height = mapImgs.mini.height;
+      MINI.getContext('2d').drawImage(mapImgs.mini, 0, 0);
+    }
+    else {
+      const tc = document.createElement('canvas'); tc.width = MAP.w; tc.height = MAP.h;
+      const tx = tc.getContext('2d', { willReadFrequently: true }); tx.drawImage(c, 0, 0);
+      const d = tx.getImageData(0, 0, MAP.w, MAP.h).data; SOLID = new Uint8Array(MAP.w * MAP.h);
+      for (let i = 0; i < SOLID.length; i++) { const v = d[i * 4]; SOLID[i] = v > 200 ? 2 : v > 64 ? 1 : 0; }
+      MINI = document.createElement('canvas'); MINI.width = 400; MINI.height = Math.round(400 * MAP.h / MAP.w);
+      const mx = MINI.getContext('2d'); mx.drawImage(g, 0, 0, MINI.width, MINI.height); mx.drawImage(o, 0, 0, MINI.width, MINI.height);
+    }
     P.x = MAP.spawn.x; P.y = MAP.spawn.y;
     hasSave = loadSave();
     buildReachableMask();
@@ -2262,6 +2221,9 @@ function drawFrodo(sx, sy, s) {
     unstick(); placeFrodoNearArek();
     if (savedDog && !blocked(savedDog.x, savedDog.y) && Math.hypot(savedDog.x - P.x, savedDog.y - P.y) < 400) { FRODO.x = savedDog.x; FRODO.y = savedDog.y; }
     camX = P.x; camY = P.y;
+    if (TILES) await TILES.ground.prefetch(P.x, P.y);   // first frame shows real ground, not the minimap placeholder
+    window.__mapTiles = TILES ? { ground: TILES.ground, solid: SOLID, atlas: OBJ, mini: MINI, objSrc: o => OBJ_SRC.get(o) } : null;   // tests (test/map_tiles_test.py)
+    window.__mapMem = () => TILES ? { ...TILES.ground.info(), solidBytes: SOLID && SOLID.bytes } : { mode: 'legacy' };   // diagnostics + test/map_memory_probe.py
     resize(); requestAnimationFrame(loop);
     // API for features.js
     window.ARK = {
@@ -2293,7 +2255,7 @@ function drawFrodo(sx, sy, s) {
       return { text, textW: tw, textLeft: rightX - tw, textRight: rightX, textBottom: ay + u, textTop: ay - u,
                boxLeft: qx, boxRight: qx + qw, bandBottom: qy + u * 5.2,
                mushroomRight: qx + u * 12.2 + u * 2 + mushW };
-    }, enterChurch, enterCrypt, rooms, get parentRoom() { return STACK.length ? STACK[STACK.length - 1].ROOM : null; }, get Q() { return Q; }, get scene() { return scene; }, set scene(v) { scene = v; }, isSpawnReachable(x, y) { const gx = Math.floor(x / reachableStep), gy = Math.floor(y / reachableStep); return !!(reachableMask && gx >= 0 && gy >= 0 && gx < reachableW && gy < Math.ceil(MAP.h / reachableStep) && reachableMask[gy * reachableW + gx]); }, get room() { return ROOM; }, get talk() { return talk; }, get toastText() { return toast ? toast.text : null; }, baleMoved() { return BALES.reduce((m, b) => Math.max(m, Math.hypot(b.x - b.hx, b.y - b.hy)), 0); }, pitchState() { return window.__pitchState ? window.__pitchState() : null; }, talkTo: talkNpc, get memoryIndex() { return memoryIndex; }, memoryCount: T.memoryFacts.length, baleGeometry: (zoom = 1) => ({ w: BALE_DRAW.w, h: BALE_DRAW.h, halfW: BALE_DRAW.halfW, top: BALE_DRAW.top, aspect: BALE_DRAW.aspect, area: BALE_DRAW.area, minX: BALE_DRAW.minX, minY: BALE_DRAW.minY, maxX: BALE_DRAW.maxX, maxY: BALE_DRAW.maxY, screenW: BALE_DRAW.w * zoom, screenH: BALE_DRAW.h * zoom }), clouds: () => CLOUDS.map(c => ({ x: (c.x + time * c.speed) % MAP.w, y: c.y, scale: c.scale, alpha: c.alpha })), cloudGeometry: () => ({ unitW: CLOUD_GEOM.unitW, unitH: CLOUD_GEOM.unitH, halfW: CLOUD_GEOM.halfW, halfH: CLOUD_GEOM.halfH, marginX: CLOUD_GEOM.marginX, marginY: CLOUD_GEOM.marginY, blobs: CLOUD_GEOM.blobs, cap: CLOUD_GEOM.cap, radii: CLOUD_GEOM.radii }), cloudShadowAt: (x, y) => inCloudShadow(+x, +y), weatherSoundState: () => ({ inShadow: WEATHER.inShadow, playing: WEATHER.playing, kind: WEATHER.kind, gustCount: WEATHER.gustCount, rainCount: WEATHER.rainCount, windCount: WEATHER.windCount, hasAudio: !!(WEATHER.ac && WEATHER.master) }), forestTextureStats: () => FOREST_STATS };
+    }, enterChurch, enterCrypt, rooms, get parentRoom() { return STACK.length ? STACK[STACK.length - 1].ROOM : null; }, get Q() { return Q; }, get scene() { return scene; }, set scene(v) { scene = v; }, isSpawnReachable(x, y) { const gx = Math.floor(x / reachableStep), gy = Math.floor(y / reachableStep); return !!(reachableMask && gx >= 0 && gy >= 0 && gx < reachableW && gy < Math.ceil(MAP.h / reachableStep) && reachableMask[gy * reachableW + gx]); }, get room() { return ROOM; }, get talk() { return talk; }, get toastText() { return toast ? toast.text : null; }, baleMoved() { return BALES.reduce((m, b) => Math.max(m, Math.hypot(b.x - b.hx, b.y - b.hy)), 0); }, pitchState() { return window.__pitchState ? window.__pitchState() : null; }, talkTo: talkNpc, get memoryIndex() { return memoryIndex; }, memoryCount: T.memoryFacts.length, baleGeometry: (zoom = 1) => ({ w: BALE_DRAW.w, h: BALE_DRAW.h, halfW: BALE_DRAW.halfW, top: BALE_DRAW.top, aspect: BALE_DRAW.aspect, area: BALE_DRAW.area, minX: BALE_DRAW.minX, minY: BALE_DRAW.minY, maxX: BALE_DRAW.maxX, maxY: BALE_DRAW.maxY, screenW: BALE_DRAW.w * zoom, screenH: BALE_DRAW.h * zoom }), clouds: () => CLOUDS.map(c => ({ x: (c.x + time * c.speed) % MAP.w, y: c.y, scale: c.scale, alpha: c.alpha })), cloudGeometry: () => ({ unitW: CLOUD_GEOM.unitW, unitH: CLOUD_GEOM.unitH, halfW: CLOUD_GEOM.halfW, halfH: CLOUD_GEOM.halfH, marginX: CLOUD_GEOM.marginX, marginY: CLOUD_GEOM.marginY, blobs: CLOUD_GEOM.blobs, cap: CLOUD_GEOM.cap, radii: CLOUD_GEOM.radii }), cloudShadowAt: (x, y) => inCloudShadow(+x, +y), weatherSoundState: () => ({ inShadow: WEATHER.inShadow, playing: WEATHER.playing, kind: WEATHER.kind, gustCount: WEATHER.gustCount, rainCount: WEATHER.rainCount, windCount: WEATHER.windCount, hasAudio: !!(WEATHER.ac && WEATHER.master) }), forestTextureStats: () => TILES ? (TILES.statsPromise = TILES.statsPromise || TILES.ground.fullStats()) : FOREST_STATS };
   }
   init().then(() => {
     if (window.__arkBoot) window.__arkBoot.finish();
