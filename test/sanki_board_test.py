@@ -58,6 +58,8 @@ for fn in ["sanki.js", "sanki-core.js", "sanki-art.js", "sanki-sound.js", "sanki
 
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 720})
+    # map tiles are separate requests: the default 250-entry resource-timing buffer fills up before the lobby opens
+    pg.add_init_script("performance.setResourceTimingBufferSize(5000)")
     errs = []; bad_urls = []
     pg.on("response", lambda r: bad_urls.append(f"{r.status} {r.url}") if r.status >= 400 else None)
     pg.on("pageerror", lambda e: errs.append(str(e)))

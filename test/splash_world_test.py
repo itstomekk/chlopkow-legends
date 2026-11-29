@@ -12,6 +12,7 @@ async def main():
         browser = await p.chromium.launch()
         page = await browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         await page.emulate_media(reduced_motion="no-preference")
+        await page.add_init_script("performance.setResourceTimingBufferSize(5000)")   # map tiles would fill the default 250 entries and hide a wrongly loaded file
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         await page.goto(URL, wait_until="domcontentloaded")
