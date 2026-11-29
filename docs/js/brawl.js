@@ -162,11 +162,15 @@ window.addEventListener('ark-ready', () => {
     },
   };
   const STAGES = {
-    farmyard: { name: PL ? 'PODWÓRKO' : 'FARMYARD', img: 'img/brawl/stage_farmyard.webp', top: .535 },
+    // Farmyard: a small scrolling world (1120 px, camera 0..160) so the three art layers can slide at different speeds.
+    // The layers are placed at x = -cam0 - (cam - cam0) * factor, stretched to world x view height; the far layer (sky) is slowest.
+    // Flat fallback = the original art over the same world and camera, so the PARALAKSA option only changes the scenery.
+    farmyard: { name: PL ? 'PODWÓRKO' : 'FARMYARD', img: 'img/brawl/stage_farmyard.webp', top: .535, world: 1120, cam0: 80,
+      parallax: { dir: 'img/brawl/farmyard_parallax/', layers: [['far', .55], ['church', .75], ['near', 1]] } },
     shop: { name: PL ? 'POD SKLEPEM' : 'AT THE SHOP', img: 'img/brawl/stage_shop.webp', top: .51 },
     // Scrolling arena: the main road from the west entrance to the świetlica, houses in their real Street View order.
     // The image is 720 px high and 15387 px wide (built by gen/brawl/build_road_stage.py); 0.75 maps it onto the 960x540 view.
-    road: { name: PL ? 'DROGA PRZEZ WIEŚ' : 'VILLAGE ROAD', img: 'img/brawl/stage_road.webp', top: .5125, world: 11540, lazy: true },
+    road: { name: PL ? 'DROGA PRZEZ WIEŚ' : 'VILLAGE ROAD', img: 'img/brawl/stage_road.webp', top: .5125, world: 11540, lazy: true, bar: true },
   };
   // Attacks. t0..t1 active window (s), dur total; reach forward (px); hy band above the feet;
   // dmg = injury, fall = fall-meter, bdef = guard damage, dvx/dvy knock velocity.
@@ -257,7 +261,8 @@ window.addEventListener('ark-ready', () => {
   function loadOpts() {
     const o = readLS(LS_OPTS, {});
     return { stage: STAGES[o.stage] || o.stage === 'random' ? o.stage : 'road', items: o.items !== false, level: ['easy', 'normal', 'hard'].includes(o.level) ? o.level : 'normal', sound: o.sound !== false,
-      effects: o.effects === undefined ? !reducedMotion() : o.effects !== false };   // screen shake + white hit flash; off by default for people who ask their system for reduced motion
+      effects: o.effects === undefined ? !reducedMotion() : o.effects !== false,   // screen shake + white hit flash; off by default for people who ask their system for reduced motion
+      parallax: o.parallax === undefined ? !reducedMotion() : o.parallax !== false };   // layered scenery scroll (only stages with a `parallax` set use it); same default rule
   }
   let KEYS = loadKeys(), SLOTS = loadSlots(), OPTS = loadOpts();
   const keyName = code => !code ? '—' : code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Arrow(.*)/, (m, d) => ({ Up: '↑', Down: '↓', Left: '←', Right: '→' }[d]))
@@ -266,18 +271,21 @@ window.addEventListener('ark-ready', () => {
     .replace(/^Numpad/, 'NUM ').toUpperCase();
 
   /* ================================================================== art */
-  const ART = {};          // id -> { img, flash, meta }
+  const ART = {};          // id -> { img, flash, ice, meta }
   const STAGE_IMG = {};
   function loadAtlas(id) {
     if (ART[id]) return ART[id].ready;
-    const a = ART[id] = { img: null, flash: null, meta: null };
+    const a = ART[id] = { img: null, flash: null, ice: null, meta: null };
     a.ready = Promise.all([A.load(`img/brawl/${id}.webp`), fetch(`img/brawl/${id}.json`).then(r => r.json())]).then(([img, meta]) => {
       a.img = img; a.meta = meta;
-      try {   // white silhouettes for the hit flash
-        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-        const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-        a.flash = c;
-      } catch (e) { a.flash = null; }
+      try {   // white silhouettes for the hit flash, ice-blue ones for the frozen look (never a box: both follow the sprite's own outline)
+        const sil = col => {
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+          return c;
+        };
+        a.flash = sil('#fff'); a.ice = sil('#9fe3ff');
+      } catch (e) { a.flash = null; a.ice = null; }
       return a;
     });
     return a.ready;
@@ -288,7 +296,20 @@ window.addEventListener('ark-ready', () => {
     s.ready = A.load(STAGES[id].img).then(img => { s.img = img; return img; }).catch(() => null);
     return s.ready;
   }
-  const loadAll = () => Promise.all([...Object.values(FIGHTERS).map(f => loadAtlas(f.atlas)), ...Object.values(FIGHTERS).filter(f => f.bald).map(f => loadAtlas(f.bald)), loadAtlas('items'), ...Object.keys(STAGES).filter(id => !STAGES[id].lazy || (fight && fight.stage === id)).map(loadStage)]);
+  // Parallax layers: one cached promise per image URL (a failed URL is remembered, never retried); a stage uses its set only when all layers loaded.
+  const LAYER_IMG = {}, PAR = {};
+  function loadLayer(url) {
+    if (!LAYER_IMG[url]) { const e = LAYER_IMG[url] = { img: null, failed: false }; e.ready = A.load(url).then(img => { e.img = img; return img; }).catch(() => { e.failed = true; return null; }); }
+    return LAYER_IMG[url].ready;
+  }
+  function loadParallax(id) {
+    const def = STAGES[id] && STAGES[id].parallax; if (!def) return Promise.resolve(null);
+    if (!PAR[id]) { const p = PAR[id] = { imgs: null, failed: false }; p.ready = Promise.all(def.layers.map(l => loadLayer(def.dir + l[0] + '.webp'))).then(imgs => { if (imgs.every(Boolean)) p.imgs = imgs; else p.failed = true; return p.imgs; }); }
+    return PAR[id].ready;
+  }
+  const wantsParallax = id => !!(STAGES[id] && STAGES[id].parallax && OPTS.parallax);
+  const loadAll = () => Promise.all([...Object.values(FIGHTERS).map(f => loadAtlas(f.atlas)), ...Object.values(FIGHTERS).filter(f => f.bald).map(f => loadAtlas(f.bald)), loadAtlas('items'), ...Object.keys(STAGES).filter(id => !STAGES[id].lazy || (fight && fight.stage === id)).map(loadStage),
+    ...(fight && wantsParallax(fight.stage) ? [loadParallax(fight.stage)] : [])]);
 
   /* ================================================================== sound (tiny WebAudio synth) */
   let AC = null;
@@ -364,6 +385,7 @@ window.addEventListener('ark-ready', () => {
     if (!fight) { e.stopImmediatePropagation(); return; }
     e.preventDefault(); e.stopImmediatePropagation();
     if (e.code === 'F1' || e.code === 'Pause') { if (!e.repeat && fight.phase !== 'over') fight.paused = !fight.paused; return; }
+    if (e.code === 'F2') { if (!e.repeat && STAGES[fight.stage].parallax) { OPTS.parallax = !OPTS.parallax; writeLS(LS_OPTS, OPTS); if (OPTS.parallax) loadParallax(fight.stage); } return; }   // A/B: same camera, flat or layered scenery
     if (fight.phase === 'over' && fight.overT > 1.2 && (e.code === 'Enter' || e.code === 'KeyR')) { startFight(); return; }
     if (e.repeat) return;
     held.add(e.code); edges.push([e.code, true]);
@@ -430,11 +452,11 @@ window.addEventListener('ark-ready', () => {
   /* ================================================================== fighters */
   function makeFighter(slot, i, n) {
     const d = FIGHTERS[slot.fighter];
-    const x = X0 + 110 + (X1 - X0 - 220) * (n > 1 ? i / (n - 1) : .5);
+    const x = fight.cam + X0 + 110 + (X1 - X0 - 220) * (n > 1 ? i / (n - 1) : .5);
     return {
       id: `p${i + 1}`, slot: i, def: d, key: slot.fighter, cpu: slot.type === 'cpu', ctrl: slot.ctrl,
       team: slot.team || `solo${i}`, color: SLOT_COLORS[i],
-      x, z: depth() * (.3 + .4 * ((i * 37) % 10) / 10), y: 0, vx: 0, vz: 0, vy: 0, face: x < W / 2 ? 1 : -1,
+      x, z: depth() * (.3 + .4 * ((i * 37) % 10) / 10), y: 0, vx: 0, vz: 0, vy: 0, face: x - fight.cam < W / 2 ? 1 : -1,
       hp: d.hp, hpDark: d.hp, hpMax: d.hp, mp: 200, mpMax: 500,
       st: 'stand', t: 0, frameT: 0, fall: 0, bdef: 0, inv: 0, flash: 0, hitstop: 0, punchAlt: 0, hitSet: new Set(), hitsDone: 0, arest: 0, vrest: new Map(),
       running: 0, tap: { left: -1, right: -1 }, hist: [], hold: null, grabbing: null, grabbedBy: null, grabT: 0, grabHits: 0,
@@ -1169,12 +1191,12 @@ window.addEventListener('ark-ready', () => {
     held.clear(); edges.length = 0; rebinding = null;
     const ids = Object.keys(STAGES), stageId = OPTS.stage === 'random' ? ids[Math.floor(Math.random() * ids.length)] : OPTS.stage;
     Z0 = Math.round(H * STAGES[stageId].top);
-    fight = { cam: 0, ww: STAGES[stageId].world || W, phase: 'intro', t: 0, time: 0, overT: 0, endT: 0, paused: false, stage: stageId, fighters: [], balls: [], items: [], fx: [], bursts: [], pops: [], banners: [], shake: 0, winner: null, itemT: 6 };
+    fight = { cam: STAGES[stageId].cam0 || 0, ww: STAGES[stageId].world || W, phase: 'intro', t: 0, time: 0, overT: 0, endT: 0, paused: false, stage: stageId, fighters: [], balls: [], items: [], fx: [], bursts: [], pops: [], banners: [], shake: 0, winner: null, itemT: 6 };
     fight.fighters = active.map(([s, i]) => makeFighter(s, i, active.length));
     for (const f of fight.fighters) if (f.def.start) { const it = spawnItem(f.def.start, f.x, f.z, false); it.state = 'held'; it.owner = f; f.hold = it; }   // Sołtys' teczka, Michał's pistol
-    if (OPTS.items) { spawnItem('widly', W * .5, depth() * .15, false); spawnItem('lomza', W * .32, depth() * .85, false); spawnItem('pieczarki', W * .7, depth() * .7, false); }
+    if (OPTS.items) { spawnItem('widly', fight.cam + W * .5, depth() * .15, false); spawnItem('lomza', fight.cam + W * .32, depth() * .85, false); spawnItem('pieczarki', fight.cam + W * .7, depth() * .7, false); }
     showFightCanvas(true);
-    loadAll().catch(() => {});
+    loadAll().catch(() => {});   // also fetches the parallax layers when this stage has them (never at village start-up)
     return true;
   }
   function endFight() { fight = null; held.clear(); edges.length = 0; showFightCanvas(false); renderLobby(); }
@@ -1263,7 +1285,13 @@ window.addEventListener('ark-ready', () => {
     c.save(); c.translate(x, y);
     if (opts.rot) c.rotate(opts.rot);
     c.scale(face < 0 ? -s : s, s);
+    if (opts.ice && a.ice) {   // frozen: pale outline (the silhouette nudged 4 art px each way, behind the sprite) + a blue tint over it
+      const g0 = c.globalAlpha; c.globalAlpha = g0 * .9 * opts.ice;
+      for (const [dx, dy] of [[-4, 0], [4, 0], [0, -4], [0, 4]]) c.drawImage(a.ice, fr.x, fr.y, fr.w, fr.h, -fr.ax + dx, -fr.ay + dy, fr.w, fr.h);
+      c.globalAlpha = g0;
+    }
     c.drawImage(a.img, fr.x, fr.y, fr.w, fr.h, -fr.ax, -fr.ay, fr.w, fr.h);
+    if (opts.ice && a.ice) { const g0 = c.globalAlpha; c.globalAlpha = g0 * .5 * opts.ice; c.drawImage(a.ice, fr.x, fr.y, fr.w, fr.h, -fr.ax, -fr.ay, fr.w, fr.h); c.globalAlpha = g0; }
     if (opts.flash && a.flash && OPTS.effects) { c.globalAlpha = Math.min(1, opts.flash * 8) * .85; c.drawImage(a.flash, fr.x, fr.y, fr.w, fr.h, -fr.ax, -fr.ay, fr.w, fr.h); }
     c.restore();
     return true;
@@ -1280,7 +1308,7 @@ window.addEventListener('ark-ready', () => {
     if (f.inv > 0 && FREE.has(f.st) && Math.floor(f.inv * 20) % 2) c.globalAlpha = .5;
     const wob = f.st === 'dizzy' ? Math.sin(fight.t * 18) * 2 : f.st === 'held' ? Math.sin(fight.t * 30) : 0;
     if (f.st === 'flip') { c.save(); c.translate(x, cy); c.rotate(rot); c.translate(-x, -cy); }
-    const ok = drawSprite(atlasOf(f), frameName(f), x + wob, f.st === 'flip' ? cy + 40 : cy, face, { rot: f.st === 'fall' ? rot : 0, flash: f.flash });
+    const ok = drawSprite(atlasOf(f), frameName(f), x + wob, f.st === 'flip' ? cy + 40 : cy, face, { rot: f.st === 'fall' ? rot : 0, flash: f.flash, ice: f.st === 'frozen' ? (f.frozenDur - f.t < .4 && Math.floor(f.t * 16) % 2 ? .45 : 1) : 0 });
     if (f.st === 'flip') c.restore();
     const wpn = f.hold && ['light', 'gun'].includes(holdKind(f)) ? f.hold.type : f.st === 'cast' && f.def.ball.gun ? 'pistol' : f.st === 'spin' && f.def.spin.weapon ? f.def.spin.weapon : null;
     if (ok && wpn && f.st !== 'flip' && f.st !== 'fall') drawWeapon(f, wpn, x + wob, cy, face);
@@ -1302,12 +1330,11 @@ window.addEventListener('ark-ready', () => {
       c.fillStyle = f.color; c.fillText(tag, x, g - f.y - 110);
     }
   }
-  function drawIce(f, x, cy) {   // translucent ice block around a frozen fighter
-    const c = cx, left = f.frozenDur - f.t, blink = left < .4 && Math.floor(f.t * 16) % 2;
-    c.save(); c.globalAlpha = blink ? .35 : .6;
-    c.fillStyle = '#9fe3ff'; c.fillRect(x - 30, cy - 108, 60, 110);
-    c.globalAlpha = blink ? .5 : .9; c.strokeStyle = '#e8faff'; c.lineWidth = 2; c.strokeRect(x - 30, cy - 108, 60, 110);
-    c.beginPath(); c.moveTo(x - 22, cy - 98); c.lineTo(x - 8, cy - 70); c.moveTo(x + 18, cy - 92); c.lineTo(x + 8, cy - 60); c.moveTo(x - 18, cy - 30); c.lineTo(x - 4, cy - 12); c.stroke();
+  function drawIce(f, x, cy) {   // frost glints on the frozen fighter; the ice itself is the sprite's own silhouette (drawSprite opts.ice), never a box
+    const c = cx, left = f.frozenDur - f.t;
+    if (left < .4 && Math.floor(f.t * 16) % 2) return;
+    c.save(); c.strokeStyle = '#e8faff'; c.lineWidth = 2; c.globalAlpha = .9;
+    c.beginPath(); c.moveTo(x - 14, cy - 92); c.lineTo(x - 8, cy - 80); c.moveTo(x + 12, cy - 70); c.lineTo(x + 7, cy - 56); c.moveTo(x - 10, cy - 34); c.lineTo(x - 4, cy - 22); c.stroke();
     c.restore();
   }
   function drawFlames(f, x, cy) {   // flickering flames while burning
@@ -1421,7 +1448,7 @@ window.addEventListener('ark-ready', () => {
       c.font = '64px PixelifySans'; c.fillStyle = `rgba(124,255,107,${1 - fight.t / .6})`; c.fillText(PL ? 'WALKA!' : 'FIGHT!', W / 2, H * .42);
     } else if (fight.phase === 'over' && fight.overT > .8) drawResults();
     if (fight.paused) { c.fillStyle = 'rgba(8,12,40,.6)'; c.fillRect(0, 0, W, H); c.font = '40px PixelifySans'; c.fillStyle = '#ffd21f'; c.fillText(PL ? 'PAUZA' : 'PAUSED', W / 2, H / 2); c.font = '13px PixelifySans'; c.fillStyle = '#fff'; c.fillText('F1', W / 2, H / 2 + 28); }
-    if (fight.phase !== 'over') { c.font = '10px PixelifySans'; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillText(PL ? 'F1 — PAUZA   ESC — MENU' : 'F1 — PAUSE   ESC — MENU', W / 2, H - 8); }
+    if (fight.phase !== 'over') { c.font = '10px PixelifySans'; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillText((PL ? 'F1 — PAUZA   ESC — MENU' : 'F1 — PAUSE   ESC — MENU') + (STAGES[fight.stage].parallax ? (PL ? '   F2 — PARALAKSA' : '   F2 — PARALLAX') : ''), W / 2, H - 8); }
     c.textAlign = 'left';
   }
   function drawResults() {   // LF2-style result table
@@ -1452,7 +1479,13 @@ window.addEventListener('ark-ready', () => {
     c.textAlign = 'right'; c.fillText(PL ? 'WSCHÓD' : 'EAST', x0 + 350, y0 + 5); c.textAlign = 'center';
   }
   function drawStage() {
-    const s = STAGE_IMG[fight.stage] && STAGE_IMG[fight.stage].img;
+    const def = STAGES[fight.stage], s = STAGE_IMG[fight.stage] && STAGE_IMG[fight.stage].img;
+    if (def.parallax) {   // one world and camera for both variants; the layers come as a complete set or not at all
+      const par = OPTS.parallax ? PAR[fight.stage] : null;
+      cx.imageSmoothingEnabled = true;
+      if (par && par.imgs) { def.parallax.layers.forEach((l, i) => cx.drawImage(par.imgs[i], Math.round(-def.cam0 - (fight.cam - def.cam0) * l[1]), 0, fight.ww, H)); return; }
+      if (s) { cx.drawImage(s, Math.round(-fight.cam), 0, fight.ww, H); return; }
+    }
     if (s && scrolls()) { const k = s.height / H; cx.imageSmoothingEnabled = true; cx.drawImage(s, Math.round(fight.cam * k), 0, W * k, s.height, 0, 0, W, H); return; }
     if (s) { cx.imageSmoothingEnabled = true; cx.drawImage(s, 0, 0, W, H); return; }
     const g = cx.createLinearGradient(0, 0, 0, Z0); g.addColorStop(0, '#6fb6e8'); g.addColorStop(1, '#cfe9f2');
@@ -1483,7 +1516,7 @@ window.addEventListener('ark-ready', () => {
     c.globalAlpha = 1;
     c.restore();
     drawHud();
-    if (scrolls()) drawRoadBar();
+    if (scrolls() && STAGES[fight.stage].bar) drawRoadBar();
     c.restore();
   }
   function loop(ts) {
@@ -1507,7 +1540,7 @@ window.addEventListener('ark-ready', () => {
     title: 'BIJATYKA', sub: 'Jak w Little Fighter 2: kilka osób przy jednej klawiaturze lub padach + komputer. Ostatnia drużyna na nogach wygrywa.',
     type: { human: 'CZŁOWIEK', cpu: 'KOMPUTER', off: '—' }, team: { '': 'BEZ DRUŻYNY', A: 'DRUŻYNA A', B: 'DRUŻYNA B' },
     start: 'WALKA!', close: 'WYJDŹ', controls: 'STEROWANIE', reset: 'DOMYŚLNE KLAWISZE', press: 'naciśnij klawisz…',
-    stage: 'PLANSZA', random: 'LOSOWA', itemsOpt: 'PRZEDMIOTY', level: 'KOMPUTER', levels: { easy: 'ŁATWY', normal: 'NORMALNY', hard: 'TRUDNY' }, sound: 'DŹWIĘK', effects: 'EFEKTY (TRZĘSIENIE, BŁYSK)',
+    stage: 'PLANSZA', random: 'LOSOWA', itemsOpt: 'PRZEDMIOTY', level: 'KOMPUTER', levels: { easy: 'ŁATWY', normal: 'NORMALNY', hard: 'TRUDNY' }, sound: 'DŹWIĘK', effects: 'EFEKTY (TRZĘSIENIE, BŁYSK)', parallax: 'PARALAKSA',
     moves: 'Bieg: 2× w bok · w biegu ATAK / SKOK / OBRONA = atak z rozpędu / długi skok / przewrót · Kopniak: SKOK + ATAK · Oszołomionego chwyć wchodząc w niego, rzut: kierunek + ATAK · Przedmiot: ATAK nad nim, widły rzucasz: do przodu + ATAK · W locie SKOK = przewrót · Specjalne: OBRONA, kierunek, ATAK oraz OBRONA, góra, ATAK · Moc (ogień / lód / kamehameha / czapka): OBRONA, dół, ATAK',
     pads: 'Pad: krzyżak/gałka, X/□ atak, A/✕ skok, B/○ lub RB obrona',
     errFew: 'Potrzeba co najmniej 2 zawodników.', errSame: 'Dwóch graczy ma to samo sterowanie: ', errTeam: 'Wszyscy są w jednej drużynie.', errHuman: 'Dodaj co najmniej jednego człowieka.',
@@ -1515,7 +1548,7 @@ window.addEventListener('ark-ready', () => {
     title: 'BRAWL', sub: 'Little Fighter 2 style: several people on one keyboard or gamepads plus computer fighters. Last team standing wins.',
     type: { human: 'HUMAN', cpu: 'COMPUTER', off: '—' }, team: { '': 'NO TEAM', A: 'TEAM A', B: 'TEAM B' },
     start: 'FIGHT!', close: 'LEAVE', controls: 'CONTROLS', reset: 'DEFAULT KEYS', press: 'press a key…',
-    stage: 'STAGE', random: 'RANDOM', itemsOpt: 'ITEMS', level: 'COMPUTER', levels: { easy: 'EASY', normal: 'NORMAL', hard: 'HARD' }, sound: 'SOUND', effects: 'EFFECTS (SHAKE, FLASH)',
+    stage: 'STAGE', random: 'RANDOM', itemsOpt: 'ITEMS', level: 'COMPUTER', levels: { easy: 'EASY', normal: 'NORMAL', hard: 'HARD' }, sound: 'SOUND', effects: 'EFFECTS (SHAKE, FLASH)', parallax: 'PARALLAX',
     moves: 'Run: double-tap sideways · Run + ATTACK / JUMP / DEFEND = dash attack / dash jump / roll · Jump kick: JUMP + ATTACK · Walk into a dizzy enemy to grab, direction + ATTACK throws · Items: ATTACK on them, forward + ATTACK throws the pitchfork · JUMP while falling = flip · Specials: DEFEND, direction, ATTACK and DEFEND, up, ATTACK · Power (fire / ice / kamehameha / cap throw): DEFEND, down, ATTACK',
     pads: 'Gamepad: d-pad/stick, X/□ attack, A/✕ jump, B/○ or RB defend',
     errFew: 'At least 2 fighters are needed.', errSame: 'Two players share the same controls: ', errTeam: 'Everyone is on one team.', errHuman: 'Add at least one human player.',
@@ -1572,6 +1605,7 @@ window.addEventListener('ark-ready', () => {
         <label style="${chk}"><input id="brawl-items" type="checkbox"${OPTS.items ? ' checked' : ''}> ${T.itemsOpt}</label>
         <label style="${chk}"><input id="brawl-sound" type="checkbox"${OPTS.sound ? ' checked' : ''}> ${T.sound}</label>
         <label style="${chk}"><input id="brawl-effects" type="checkbox"${OPTS.effects ? ' checked' : ''}> ${T.effects}</label>
+        <label style="${chk}"><input id="brawl-parallax" type="checkbox"${OPTS.parallax ? ' checked' : ''}> ${T.parallax}</label>
       </div>
       <p id="brawl-error" role="alert" style="min-height:1.3em;margin:10px 0;color:#ff6b5e;text-align:center"></p>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
@@ -1593,11 +1627,13 @@ window.addEventListener('ark-ready', () => {
     }));
     L.querySelectorAll('[data-rebind]').forEach(b => b.addEventListener('click', () => { const [scheme, action] = b.dataset.rebind.split(':'); rebinding = { scheme, action }; renderLobby(); }));
     const saveOpts = () => writeLS(LS_OPTS, OPTS);
-    L.querySelector('#brawl-stage').addEventListener('change', e => { OPTS.stage = e.target.value; saveOpts(); });
+    const preload = () => { if (wantsParallax(OPTS.stage)) loadParallax(OPTS.stage); };   // on selecting the stage, not at village start-up
+    L.querySelector('#brawl-stage').addEventListener('change', e => { OPTS.stage = e.target.value; saveOpts(); preload(); });
     L.querySelector('#brawl-level').addEventListener('change', e => { OPTS.level = e.target.value; saveOpts(); });
     L.querySelector('#brawl-items').addEventListener('change', e => { OPTS.items = e.target.checked; saveOpts(); });
     L.querySelector('#brawl-sound').addEventListener('change', e => { OPTS.sound = e.target.checked; saveOpts(); });
     L.querySelector('#brawl-effects').addEventListener('change', e => { OPTS.effects = e.target.checked; saveOpts(); });
+    L.querySelector('#brawl-parallax').addEventListener('change', e => { OPTS.parallax = e.target.checked; saveOpts(); preload(); });
     L.querySelector('#brawl-controls').addEventListener('toggle', e => { if (ui) ui.controlsOpen = e.target.open; });
     L.querySelector('#brawl-start').addEventListener('click', () => startFight());
     L.querySelector('#brawl-close').addEventListener('click', closeBrawl);
@@ -1620,6 +1656,7 @@ window.addEventListener('ark-ready', () => {
     held.clear(); edges.length = 0; if (A.keys && A.keys.clear) A.keys.clear();
     renderLobby();
     loadAll().then(paintPortraits).catch(() => {});
+    if (wantsParallax(OPTS.stage)) loadParallax(OPTS.stage);
     const st = lobby.querySelector('#brawl-start'); if (st) st.focus();
   }
   function closeBrawl() {
@@ -1646,6 +1683,6 @@ window.addEventListener('ark-ready', () => {
     spawnItem: (type, x, z) => spawnItem(type, x, z, false),
     step(n = 1) { const p = fight && fight.paused; if (fight) fight.paused = false; for (let i = 0; i < n && fight; i++) tick(); if (fight) fight.paused = p; render(); },
     render: () => render(),
-    frameName, atlasOf, loaded: loadAll,
+    frameName, atlasOf, loaded: loadAll, loadParallax,
   };
 });

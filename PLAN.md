@@ -5,7 +5,7 @@
 - [x] SKOKI NA SANKACH, BIJATYKA farmyard parallax and map tiles integrated one commit each (branch `integrate/mapmem`); map tiles rebuilt from the current map.
 - [x] Full suite on the integrated tree: 79/82, the three failures explained in HANDOFF.md (one fixed in the tests, one load flake, one pre-existing on `origin/main`).
 - [ ] Publish sanki + map tiles (branch `publish/sanki-tiles`), then confirm the exact Pages build and live file hashes.
-- [ ] Tomek's visual verdict on the farmyard parallax (required before it goes live).
+- [x] Tomek's visual verdict on the farmyard parallax: approved 2026-11-29 ("paralaksa ok"), shipped to `main`.
 
 ## Last completed phase: audit, bigger map, minigame overhaul (2026-09-27)
 - [x] Audit code and repo; fix the skeet stub, the Sołtys/signboard clash, missing bridges and the boxed-in spawn (details in HANDOFF.md)
@@ -36,6 +36,7 @@ The previous phase's plan (village assets + cemetery archive) is in `_archive/20
 - [ ] Publish the verified batch and confirm the exact GitHub Pages build and live asset bytes.
 
 
+- [x] BIJATYKA PODWÓRKO farmyard parallax prototype (branch `feat/brawl-farmyard-parallax`, worktree `chlopkow-legends-parallax`, base `89be66c`; approved by Tomek 2026-11-29 and shipped to `main`): three lossless layers `docs/img/brawl/farmyard_parallax/{far,church,near}.webp` built by `gen/brawl/build_farmyard_parallax.py`; farmyard is now a 1120 px world with a 0..160 camera (start 80), layers at x = -80 - (cam - 80) * .55/.75/1 (halved from .15/.45 after Tomek found it too strong); lobby option PARALAKSA (default on, off for prefers-reduced-motion; F2 toggles in a fight); lazy-loaded, complete set or original art; other stages unchanged. Focused tests `farmyard_parallax_assets_test.py`, `brawl_parallax_test.py` (both in `run_all.py`) plus brawl/brawl_powers/brawl_lf2_physics pass locally. Full suite NOT run. Needs Tomek's visual verdict (A/B clip + stills in `gen/brawl/parallax-review/`, see its README) before any merge; plan `plans/2026-10-17-farmyard-church-parallax.md` lives in the main checkout.
 - [x] Add a public arrival log alongside Nostr chat (2026-10-05): five varied Polish greetings, turquoise timestamped single-line notices, one event per document visit, minimized-panel publication, bounded stable-event retries, and public-name disclosure. Focused arrival/chat/branding/selector/Sołtys/save-migration tests passed; real pinned nostr-tools signing and delivery between two isolated browsers verified with zero public test writes. `run_all.py` now isolates public Nostr for all regression browsers. `save_name_test.py` still reproduces its pre-existing save/load race, observed before feature changes; no full-suite green claimed. Tomek authorized narrow commit/push. Design: `plans/2026-10-05-arrival-log.md`. Published feature commit `296701c`; GitHub Pages exact-head build succeeded and both live scripts match the tested source. Focused arrival and real-signature/two-client controlled-transport tests passed against the live site as well.
 
 The complete requested roadmap, coordinates, prerequisites and release gates are in

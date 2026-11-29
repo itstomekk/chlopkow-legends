@@ -53,3 +53,11 @@ ERNEST's power (`power.el === 'cap'`) throws his cap as a boomerang; while it is
 
 Combat checks are deterministic: the test sets `fight.paused = true` and advances with `ARK.brawl.step(n)`.
 Wall-clock waits made punch/dizzy checks flaky (fall meter decays per tick).
+
+## Farmyard parallax layers
+
+`python gen/brawl/build_farmyard_parallax.py [--review]` splits `docs/img/brawl/stage_farmyard.webp` (the accepted art, never edited) into the lossless
+`docs/img/brawl/farmyard_parallax/{far,church,near}.webp` (colour rules + fixed geometry, no image generation; far + church + near at the neutral
+offset reproduces the stage pixel for pixel). `--review` also writes the contact sheet, layer previews and left/mid/right composites to
+`gen/brawl/parallax-review/` (see its README). Runtime contract: `STAGES.farmyard.parallax` in `brawl.js`. Tests: `test/farmyard_parallax_assets_test.py`,
+`test/brawl_parallax_test.py`; the A/B clip comes from `gen/brawl/record_parallax_demo.py`.
