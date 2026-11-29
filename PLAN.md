@@ -1,21 +1,11 @@
-# PLAN — Arek w Chłopkowie
+# PLAN — CHŁOPKÓW LEGENDS
 
-## Current local feedback worktree (2026-10-18)
+## Current integration (2026-11-29, local)
 
-This copy is `feat/games-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends-games-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
-
-- [x] Sprint camera and all twelve Liquid War maps are implemented and independently verified. The camera anchors the rear human, including idle/slow play and CPUs already finished; distant players keep edge markers. The generator opens terrain walls and widens team routes to at least seven cells while keeping one connected region and leaving village map/collision PNGs unchanged.
-- [x] `liquid_open_maps_test.py`, `sprint_camera_test.py`, `sprint_board_test.py` and `liquid_board_test.py` passed. Liquid War measured 8000 fighters, 2.29 ms average tick, 2.80 ms p95. New tests are registered in `test/run_all.py`.
-This copy is `feat/tanks-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends-tanks-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
-
-- [x] Artillery feedback is implemented: explained score-based draft, 28 Polish weapon names/descriptions with distinct SVG icons, readable system font, viewport-sized battlefield, real fullscreen, mouse/touch aiming, wind controls and improved tractor artwork. Power remains 0..100; classic draft, ten volleys and four total moves remain intact.
-- [x] 109 Node contracts passed through `test/tanks_unit_test.py`. `tanks_test.py` passed in Firefox and Chromium, including real fullscreen, mouse projection, complete match, CPU and mobile controls. `tanks_loading_test.py` passed. Parent corrected two seed/timing errors in the test: backward aim outside the canvas and asynchronous inspection after an instant shot finished.
-This copy is `feat/sanki-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/games/chlopkow-legends-sanki-feedback`, not the canonical checkout. Older release entries below are inherited history, not this worktree's status.
-
-- [x] Sled feedback is implemented: hills K-70/100/140, actively held lean with visible pose/gauge, fixed rider camera, stronger measurable wind, drifting snow and contact/air/landing sound effects. Advertising boards removed. Village music is suppressed only while the sled is open; its saved preference is unchanged and music resumes on exit.
-- [x] `sanki_physics_test.js`, isolated `sanki_board_test.py` and `board_music_isolation_test.py` passed. Default hill measured 115.7 m / 4.79 s vs baseline 66.3 m / 3.31 s. Real keyboard/mouse/touch lean, windsock/snow direction and nonzero effects audio with music suppressed were verified. Metrics and screenshots: `gen/sanki-feedback/`, parent screenshots: `gen/parent-review/`.
-- [x] Serve the verified builds through the local hub `http://127.0.0.1:8826/`; all 14 launcher links and exact served feedback bytes verified.
-- [ ] Await Tomek's hands-on playtest. Integration/publication requires a separate explicit request. No commit, push, merge or deploy performed.
+- [x] SKOKI NA SANKACH, BIJATYKA farmyard parallax and map tiles integrated one commit each (branch `integrate/mapmem`); map tiles rebuilt from the current map.
+- [x] Full suite on the integrated tree: 79/82, the three failures explained in HANDOFF.md (one fixed in the tests, one load flake, one pre-existing on `origin/main`).
+- [ ] Publish sanki + map tiles (branch `publish/sanki-tiles`), then confirm the exact Pages build and live file hashes.
+- [ ] Tomek's visual verdict on the farmyard parallax (required before it goes live).
 
 ## Last completed phase: audit, bigger map, minigame overhaul (2026-09-27)
 - [x] Audit code and repo; fix the skeet stub, the Sołtys/signboard clash, missing bridges and the boxed-in spawn (details in HANDOFF.md)
@@ -25,12 +15,12 @@ This copy is `feat/sanki-playtest-feedback` at `C:/Users/Lenovo/Hermes/projects/
 
 The previous phase's plan (village assets + cemetery archive) is in `_archive/2026-09-27_PLAN-village-assets.md`.
 
-## Active phase: Chłopków Bolonia, staged local integration
+## Active phase: CHŁOPKÓW LEGENDS, staged local integration
 
 ### Release 2026-11-27: CHŁOPKÓW LEGENDS
 
 - [x] Rebrand, intro falcon, sprint/Liquid War fixes, CZOŁGI, BITWA O STODOŁĘ greybox, winter zone integrated one commit each; repository renamed to `chlopkow-legends` with a redirect repo at the old name.
-- [ ] Next integration: `feat/sanki-playtest-feedback` (board.js conflict), `feat/brawl-farmyard-parallax` (brawl.js conflict, drop review frames), `feat/map-memory` (game.js conflicts, regenerate tiles).
+- [x] Next integration: sanki, parallax and map tiles, done locally on 2026-11-29 (see the top of this file).
 
 ### Local winter pilot (2026-10-27)
 
