@@ -1,5 +1,5 @@
 /*
- * STODOLA_CORE: DOM-free, deterministic simulation of BITWA O STODOLE (Battle City rules, greybox).
+ * STODOLA_CORE: DOM-free, deterministic simulation of BITWA O STODOLE (Battle City rules, farm theme).
  *
  * Source of truth: the annotated NES disassembly "Battle City (J).asm" (romhack/battle-city-disassembly @ 629ecc2).
  * "ASM nnnn" in comments = line number in that file. Where secondary sources (feichao nes-values docs, the MIT TS
@@ -14,7 +14,17 @@
  *                    test ASM 4667).
  *   g.state          read-only snapshot (see "STATE" below)
  *   g.results()      [{ player, score, kills: { basic, fast, power, armor } }]
- *   STODOLA_CORE.DIR / TILE / ARENA / ROSTERS / POWERUP_TABLE / POWERUP_POINTS / brickMask(qx,qy) / hasQuadrant(v,qx,qy)
+ *   STODOLA_CORE.DIR / TILE / ARENA / STAGES / ROSTERS / STAGE_ROSTERS / POWERUP_TABLE / POWERUP_POINTS / brickMask(qx,qy) /
+ *   hasQuadrant(v,qx,qy)
+ *
+ * STAGES AND CAMPAIGN (ours)
+ *   create({ stage }) picks the arena STAGES[(stage-1) % 8] (unless `map` is given) and the spawn interval 190-4*stage.
+ *   roster 'campaign' = the per-stage enemy mix STAGE_ROSTERS (stage 1 = the original stage 1: 18 basic, 2 fast);
+ *   'hard' = the mix of stage+3; 'classic' / 'mixed' / [types] ignore the stage.
+ *   create({ mow: true }): a player's combine driving over grain leaves TILE.STUBBLE (hides nothing) for 10 points a
+ *   tile. Enemies never mow. Default false = the pure Battle City rules.
+ *   create({ carry }) / g.carry(): lives, score, stars and the one-time extra life of each player between stages.
+ *   STODOLA_CORE.campaign({ seed, players, roster, stage, mow }) runs stages one after another in one go, see below.
  *
  * STATE (all coordinates are integer px of the 208x208 field; a tank is its 16x16 box's TOP-LEFT corner)
  *   frame, phase 'play'|'won'|'lost', lostReason null|'base'|'lives', tiles Uint8Array(26*26) (index ty*26+tx,
@@ -123,8 +133,9 @@
   var DY = [-1, 0, 1, 0];                              // Bullet_Coord_Y_Increment_1 (ASM 6409)
   var TILE = {
     EMPTY: 0, BRICK: 15, BRICK_MIN: 1, BRICK_MAX: 15, STEEL: 0x10, BORDER: 0x11, WATER: 0x12,
-    ICE: 0x21, GRAIN: 0x22, BASE: 0xC8, BASE_DEAD: 0xCC,
+    ICE: 0x21, GRAIN: 0x22, BASE: 0xC8, BASE_DEAD: 0xCC, STUBBLE: 0x23,   // STUBBLE: mown grain (>= $20: free for tanks, >= WATER: free for bullets)
   };
+  var MOW_POINTS = 10;
   var Q = { TL: 1, TR: 2, BL: 4, BR: 8 };
 
   function brickMask(qx, qy) { return 1 << (qy * 2 + qx); }                        // qx,qy in {0,1}
@@ -147,6 +158,116 @@
     '.BB.......BB.',
     '.............',
     '......H......',
+  ];
+  // Own arenas named after places in the village (same legend). Stage 1 is the arena above. Rows 11-12, columns 5-7
+  // belong to the barn and its bale ring; (4,12) and (8,12) are the player spawns; (0,0), (6,0), (12,0) the enemy ones.
+  var STAGES = [
+    { id: 'zastodola', pl: 'ZA STODOŁĄ', en: 'BEHIND THE BARN', map: ARENA },
+    { id: 'staw', pl: 'STAW', en: 'THE POND', map: [
+      '.............',
+      '.B.BB...BB.B.',
+      '.B..G...G..B.',
+      '..G.~~~~~.G..',
+      'BB.~~~~~~~.BB',
+      '...~~GIG~~...',
+      'S..~~III~~..S',
+      '...G~~.~~G...',
+      '.BB.G...G.BB.',
+      '.B..BB.BB..B.',
+      '.B.S..G..S.B.',
+      '..B.......B..',
+      '..B...H...B..',
+    ] },
+    { id: 'melioranka', pl: 'MELIORANKA', en: 'THE MELIORANKA', map: [
+      '.............',
+      '.BB.B.G.B.BB.',
+      '.G..B...B..G.',
+      '.GG.BB.BB.GG.',
+      'BB..G.S.G..BB',
+      'GGG..G.G..GGG',
+      '~~.~~~I~~~.~~',
+      'GG...G.G...GG',
+      'BB.BB...BB.BB',
+      '..B...S...B..',
+      '.BB.G.B.G.BB.',
+      '.S.........S.',
+      '......H......',
+    ] },
+    { id: 'sad', pl: 'SAD', en: 'THE ORCHARD', map: [
+      '.............',
+      '.G.G.G.G.G.G.',
+      '.B.B.B.B.B.B.',
+      '.G.G.G.G.G.G.',
+      '.B.B.S.S.B.B.',
+      '.G.G.G.G.G.G.',
+      'SB.B.B.B.B.BS',
+      '.G.G.G.G.G.G.',
+      '.B.S.B.B.S.B.',
+      '.G.G.G.G.G.G.',
+      '.B.B.....B.B.',
+      '.............',
+      '......H......',
+    ] },
+    { id: 'ulica', pl: 'GŁÓWNA ULICA', en: 'MAIN STREET', map: [
+      '....I...I....',
+      '.BBBI...IBBB.',
+      '.BSBI.S.IBSB.',
+      '.BBBI...IBBB.',
+      '....I.B.I....',
+      'GBB.I...I.BBG',
+      '....I.S.I....',
+      'SBB.I...I.BBS',
+      '....I.B.I....',
+      '.BBBI...IBBB.',
+      '.BSB..B..BSB.',
+      '.B.B.....B.B.',
+      '......H......',
+    ] },
+    { id: 'cmentarz', pl: 'CMENTARZ', en: 'THE CEMETERY', map: [
+      '.............',
+      '.SS.S.B.S.SS.',
+      '.S....B....S.',
+      '.S.B.SSS.B.S.',
+      '...BG...GB...',
+      'GG.SS.G.SS.GG',
+      '...SG.G.GS...',
+      '.B.S.BBB.S.B.',
+      '.B.G.....G.B.',
+      '.SS.B.S.B.SS.',
+      '....B...B....',
+      '.BB.......BB.',
+      '......H......',
+    ] },
+    { id: 'boisko', pl: 'BOISKO', en: 'THE PITCH', map: [
+      '.............',
+      'G...SSSSS...G',
+      'G.G.S...S.G.G',
+      'G.BG.....GB.G',
+      'GGG..B.B..GGG',
+      '.G.B..B..B.G.',
+      'BB..GBSBG..BB',
+      '.G.B..B..B.G.',
+      'GGG..B.B..GGG',
+      'G.BG.....GB.G',
+      'G.G.S...S.G.G',
+      'G...........G',
+      '......H......',
+    ] },
+    { id: 'wapnica', pl: 'WAPNICA', en: 'THE LIME PIT', map: [
+      '.............',
+      '.S.BB.S.BB.S.',
+      '..S.B...B.S..',
+      'B..S..B..S..B',
+      '..BB.~~~.BB..',
+      'SS...~~~...SS',
+      '..G.I~~~I.G..',
+      '.BB.I...I.BB.',
+      '...S.GSG.S...',
+      'GB.S.....S.BG',
+      '.B...B.B...B.',
+      '.SB.......BS.',
+      '......H......',
+    ] },
   ];
   var CHAR_VALUE = {
     '.': 0, B: 15, n: 15, s: 15, w: 15, e: 15, S: 0x10, '~': 0x12, G: 0x22, I: 0x21, H: 0,
@@ -179,6 +300,17 @@
     classic: (function () { var a = [], i; for (i = 0; i < 18; i++) a.push('basic'); a.push('fast', 'fast'); return a; })(), // ASM 6477/6514
     mixed: weightedRoster({ basic: 8, fast: 5, power: 4, armor: 3 }),
   };
+  // campaign: 20 per stage, harder every stage (ours, except stage 1)
+  var STAGE_ROSTERS = [ROSTERS.classic].concat([
+    [14, 4, 2, 0], [12, 4, 2, 2], [10, 5, 3, 2], [8, 5, 4, 3], [6, 5, 5, 4], [4, 5, 6, 5], [2, 6, 6, 6],
+  ].map(function (c) { return weightedRoster({ basic: c[0], fast: c[1], power: c[2], armor: c[3] }); }));
+  function rosterFor(name, stage) {
+    if (Array.isArray(name)) return name.slice();
+    var last = STAGE_ROSTERS.length - 1;
+    if (name === 'campaign') return STAGE_ROSTERS[Math.min(last, stage - 1)].slice();
+    if (name === 'hard') return STAGE_ROSTERS[Math.min(last, stage + 2)].slice();
+    return (ROSTERS[name] || ROSTERS.classic).slice();
+  }
 
   // power-ups: ROM ids 0 helmet, 1 clock, 2 shovel, 3 star, 4 grenade, 5 tank(life); 6 pistol = unreachable no-op (ASM 7210-7216)
   var POWERUP_NAMES = ['helmet', 'clock', 'shovel', 'star', 'grenade', 'life'];
@@ -242,7 +374,8 @@
     opts = opts || {};
     var nPlayers = opts.players === 2 ? 2 : 1;
     var stage = Math.max(1, Math.min(35, (opts.stage | 0) || 1));                 // 35 cap: ASM 6346
-    var queue = Array.isArray(opts.roster) ? opts.roster.slice() : (ROSTERS[opts.roster] || ROSTERS.classic).slice();
+    var queue = rosterFor(opts.roster, stage);
+    var mow = !!opts.mow, carried = opts.carry || null;
     var total = queue.length;
     var seed = opts.seed === undefined ? 1 : (opts.seed >>> 0);
     var next32 = mulberry32(seed);
@@ -251,7 +384,7 @@
     var invulnerableBase = !!opts.invulnerableBase;   // debug/soak only
 
     var tiles = new Uint8Array(NT * NT);
-    var hasBarn = parseMap(opts.map || ARENA, tiles);
+    var hasBarn = parseMap(opts.map || STAGES[(stage - 1) % STAGES.length].map, tiles);
     var occ = new Uint8Array(NT * NT);
 
     // Respawn_Delay: 190 - 4*stage (- 20 in 2P)  ASM 798-811
@@ -311,8 +444,10 @@
     var pt = [];
     (function () {
       for (var i = 0; i < nPlayers; i++) {
-        pl.push({ lives: 3, score: 0, stars: 0, alive: true, kills: { basic: 0, fast: 0, power: 0, armor: 0 }, lifeFlag: false });
+        var c = (carried && carried[i]) || { lives: 3, score: 0, stars: 0, lifeFlag: false };
+        pl.push({ lives: c.lives, score: c.score, stars: c.stars, alive: c.lives > 0, kills: { basic: 0, fast: 0, power: 0, armor: 0 }, lifeFlag: !!c.lifeFlag, mown: 0 });
         var t = newTank(i); pt.push(t); slots[i] = t;
+        if (!(c.lives > 0)) { t.state = 'out'; continue; }   // a player who ran out stays out on the next stage
         placePlayer(i);
         if (opts.quickStart) { t.state = 'alive'; t.shield = 0; }
       }
@@ -411,6 +546,16 @@
     function playerDispatch(t) {
       if (t.pmode === 'move') t.moving = stepTank(t);
       else if (t.onIce && t.iceCnt > 0) { t.iceCnt--; t.moving = stepTank(t); }  // Misc_Status_Handle 4769-4779
+      if (mow && t.moving) mowUnder(t);
+    }
+    function mowUnder(t) {           // every grain tile whose centre is under the combine becomes stubble
+      var x0 = Math.ceil((t.x - 4) / 8), x1 = Math.floor((t.x + 11) / 8), y0 = Math.ceil((t.y - 4) / 8), y1 = Math.floor((t.y + 11) / 8);
+      for (var ty = Math.max(0, y0); ty <= Math.min(NT - 1, y1); ty++) for (var tx = Math.max(0, x0); tx <= Math.min(NT - 1, x1); tx++) {
+        if (tiles[ty * NT + tx] !== TILE.GRAIN) continue;
+        tiles[ty * NT + tx] = TILE.STUBBLE; pl[t.id].mown++;
+        emit('mow', { player: t.id, x: tx * 8 + 4, y: ty * 8 + 4, points: MOW_POINTS });
+        addScore(t.id, MOW_POINTS);
+      }
     }
     function activate(t) {           // Load_New_Tank (ASM 6242-6294)
       t.state = 'alive'; t.moving = false;
@@ -581,7 +726,7 @@
     function playerDie(t, by) {
       t.state = 'explode'; t.anim = EXPLODE_DISPATCHES; t.moving = false; t.stars = 0;
       pl[t.id].stars = 0;
-      emit('playerDie', { player: t.id, by: by });
+      emit('playerDie', { player: t.id, by: by, x: t.x, y: t.y });
     }
     function near(b, t) { return Math.abs(b.x - (t.x + 8)) < 10 && Math.abs(b.y - (t.y + 8)) < 10; }   // |d| < $A (6764-6776)
 
@@ -834,12 +979,68 @@
       },
     };
 
+    function carry() {               // what each player takes to the next stage (a tank still exploding is already lost)
+      return pl.map(function (p, i) {
+        var dying = pt[i].state === 'explode';
+        return { lives: Math.max(0, p.lives - (dying ? 1 : 0)), score: p.score, stars: dying ? 0 : p.stars, lifeFlag: !!p.lifeFlag };
+      });
+    }
+
     refresh();
-    return { state: S, step: step, results: results, _debug: dbg, roster: queue.slice() };
+    return { state: S, step: step, results: results, carry: carry, _debug: dbg, roster: queue.slice() };
+  }
+
+  // ---------------------------------------------------------------- campaign
+  // Stages one after another in one run. status: 'play' | 'clear' (this stage won, call advance()) | 'won' (last stage
+  // cleared) | 'lost'. results() = whole run; summary() = the current stage only. opts.engine = extra create() options.
+  function campaign(opts) {
+    opts = opts || {};
+    var first = Math.max(1, Math.min(STAGES.length, (opts.stage | 0) || 1)), last = STAGES.length;
+    var seed = opts.seed === undefined ? 1 : (opts.seed >>> 0);
+    var stage = first, carried = null, cleared = 0, past = null, game;
+    function make() {
+      var o = {}, k;
+      for (k in opts.engine || {}) o[k] = opts.engine[k];
+      o.seed = (seed + Math.imul(stage - first, 0x9E3779B1)) >>> 0;
+      o.players = opts.players; o.roster = opts.roster || 'campaign'; o.stage = stage; o.mow = !!opts.mow; o.carry = carried;
+      return create(o);
+    }
+    function status() {
+      var p = game.state.phase;
+      if (p !== 'won') return p;                                                 // 'play' or 'lost'
+      if (!game.carry().some(function (c) { return c.lives > 0; })) return 'lost';   // the last tank went with the last enemy
+      return stage < last ? 'clear' : 'won';
+    }
+    function sumKills(a, b) { return { basic: a.basic + b.basic, fast: a.fast + b.fast, power: a.power + b.power, armor: a.armor + b.armor }; }
+    function results() {
+      return game.results().map(function (r, i) {
+        return { player: r.player, score: r.score, kills: past ? sumKills(past[i], r.kills) : r.kills };
+      });
+    }
+    function summary() {
+      return game.results().map(function (r, i) {
+        return { player: i, kills: r.kills, mown: game.state.players[i].mown, score: r.score, stageScore: r.score - (carried ? carried[i].score : 0) };
+      });
+    }
+    function advance() {
+      if (status() !== 'clear') return false;
+      past = results().map(function (r) { return r.kills; });
+      carried = game.carry(); cleared++; stage++;
+      game = make();
+      return true;
+    }
+    game = make();
+    return {
+      get game() { return game; }, get stage() { return stage; }, get status() { return status(); },
+      get cleared() { return cleared + (status() === 'won' ? 1 : 0); },
+      first: first, last: last,
+      step: function (inp) { game.step(inp); }, advance: advance, results: results, summary: summary,
+    };
   }
 
   return {
-    create: create, DIR: DIR, TILE: TILE, QUADRANT: Q, ARENA: ARENA, ROSTERS: ROSTERS,
+    create: create, campaign: campaign, DIR: DIR, TILE: TILE, QUADRANT: Q, ARENA: ARENA, STAGES: STAGES,
+    ROSTERS: ROSTERS, STAGE_ROSTERS: STAGE_ROSTERS, MOW_POINTS: MOW_POINTS,
     POWERUP_TABLE: POWERUP_TABLE, POWERUP_POINTS: POWERUP_POINTS, ENEMY_TYPES: ENEMY_TYPES,
     brickMask: brickMask, hasQuadrant: hasQuadrant, FIELD: FIELD,
   };

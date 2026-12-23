@@ -156,6 +156,25 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(SHOTS, "stodola_2p_desktop.png"))
     check(not errs, f"no page errors {errs[:5]}")
     check(not bad, f"no HTTP >= 400 {bad[:5]}")
+
+    # ---- campaign: clear stage 1, the summary, the next field with score kept; mowing; sound; the flag by the barn
+    ev("__board.toLobby()"); ev("__board.setSlots([{ type: 'human', ctrl: 'kb1', char: 'arek', name: 'A' }, { type: 'off', ctrl: 'kb2', char: 'damian', name: 'B' }])")
+    ev("__stodola.tune = { seed: 5, engine: { quickStart: true } }"); ev("__board.setOpts({ stage: '4', mow: 'yes', roster: 'classic' })"); check(ev("__board.start()"), "start at stage 4"); ev("__board.pause()"); ev("__board.step(130)")
+    g = ev("__board.state.game"); check(g["stage"] == 4 and g["status"] == "play", f"stage 4 runs {g['stage']} {g['status']}")
+    pg.keyboard.down("ArrowUp"); ev("__board.step(64)"); pg.keyboard.up("ArrowUp"); pg.keyboard.down("ArrowLeft"); ev("__board.step(60)"); pg.keyboard.up("ArrowLeft"); pg.keyboard.down("ArrowUp"); ev("__board.step(20)"); pg.keyboard.up("ArrowUp")
+    print("     mown", ev("__board.state.game.mown"), "sound", ev("JSON.stringify(__board.state.game.sound)"), ev("__board.state.game.status"), player(ev)); check(ev("__board.state.game.mown[0]") > 0, "driving over grain mows it"); check(ev("__board.state.game.sound.counts.mow") > 0 and ev("__board.state.game.sound.on"), "mowing is heard")
+    pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_sad.png")); s0 = ev("__board.state.game.players[0].score")
+    ev("() => { __stodola.core.state.phase = 'won'; __board.step(170); }"); g = ev("__board.state.game"); check(g["inter"] and g["status"] == "clear", "the stage summary appears"); pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_summary.png"))
+    pg.keyboard.press("Space"); ev("__board.step(2)"); g = ev("__board.state.game"); check(g["stage"] == 5 and not g["inter"] and g["players"][0]["score"] >= s0, f"fire starts stage {g['stage']} with the score kept ({s0} -> {g['players'][0]['score']})"); ev("__board.step(400)"); pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_ulica.png"))
+    v = ev("(() => { const v = __board.venues.stodola; return v && [v.x, v.y, __game.isSpawnReachable(v.x, v.y)]; })()"); check(v and v[2], f"the flag stands by the barn on reachable ground {v}")
+    check(ev("__stodola.STAGES.every((s, i) => s[0] === STODOLA_CORE.STAGES[i].pl && s[1] === STODOLA_CORE.STAGES[i].en)"), "lobby stage names match the engine"); ev("__board.close()"); check(not errs and not bad, f"campaign: no errors {errs[:3]} {bad[:3]}")
+    ctx.close()
+
+    # ---- phone, landscape: pad on the left, fire on the right
+    ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True); pg = ctx.new_page(); errs, bad = [], []; watch(pg, errs, bad); ev = pg.evaluate
+    pg.goto(BASE + "?play=stodola"); pg.wait_for_function("window.__board && __board.state && __board.state.phase === 'run'", timeout=30000); ev("__board.pause()"); wait_alive(pg, ev); check(ev("__board.ui.slots[0].ctrl") == "touch", "a phone starts with touch control")
+    cdp = ctx.new_cdp_session(pg); T = lambda k, *pts: cdp.send("Input.dispatchTouchEvent", {"type": k, "touchPoints": [{"x": x, "y": y, "id": i} for i, x, y in pts]}); y0 = player(ev)["y"]
+    T("touchStart", (1, 160, 290)); T("touchMove", (1, 160, 250)); ev("__board.step(20)"); check(player(ev)["y"] < y0 - 10, "the thumb drives up"); T("touchStart", (1, 160, 250), (2, 700, 300)); ev("__board.step(1)"); check(ev("__board.state.game.bullets.length") > 0, "the other thumb fires"); pg.wait_for_timeout(200); pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_phone.png")); T("touchEnd"); ev("__board.step(8)"); y1 = player(ev)["y"]; ev("__board.step(12)"); check(player(ev)["y"] == y1, "lifting the thumb stops"); check(not errs and not bad, f"touch: no errors {errs[:3]} {bad[:3]}")
     ctx.close()
 
     # ---- phone viewport: the board letterboxes, no errors

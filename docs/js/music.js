@@ -17,7 +17,8 @@
 'use strict';
 (() => {
   const OFF_PARAM = new URLSearchParams(location.search).get('music') === '0';
-  const DIRECT_SLED = new URLSearchParams(location.search).get('play') === 'sanki';
+  const QUIET_BOARDS = ['sanki', 'stodola', 'zadyma', 'kretowisko'];   // boards with their own sound effects: no village music over them
+  const DIRECT_SLED = QUIET_BOARDS.includes(new URLSearchParams(location.search).get('play'));
   const MUTE_KEY = 'arek-music-muted';
   let muted = OFF_PARAM; try { if (localStorage.getItem(MUTE_KEY) === '1') muted = true; } catch (e) { }
 
@@ -557,7 +558,7 @@ window.MUSIC = { renderWav, SONGS: Object.keys(SONGS), TITLE_TRACKS: [...TITLE_T
     const pick = () => {
       const D = window.__devtools;
       const directSledPending = DIRECT_SLED && (!D || D.playStatus === 'pending');
-      if (directSledPending || (A.board && A.board.ui && A.board.ui.id === 'sanki')) return 'silent';
+      if (directSledPending || (A.board && A.board.ui && QUIET_BOARDS.includes(A.board.ui.id))) return 'silent';
       const sc = A.scene;
       if (sc === 'title') return 'title';   // the printed Polka Dziadek is the entrance screen only
       if (A.room && (A.room.kind === 'crypt' || A.room.kind === 'tunnel')) return 'krypta';   // the crypt and the tunnel below it share one song

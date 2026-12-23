@@ -42,8 +42,9 @@ for (const h of C.HILLS) {
   const ap = C.autopilot(1);
   for (let n = 0; n < 70 * 90 && !(J.landed && J.t > .05) && J.phase !== 'fallen'; n++) { C.step(J, C.DT, { auto: ap }); if (J.airborne && !J.landed) air += C.DT; }
   const b = BASE[h.id];
-  console.log(`   ${h.id} K-${h.K} HS-${h.HS}: best flight ${J.dist} m (baseline ${b.dist}), air ${air.toFixed(2)} s (baseline ${b.airT}), v0 ${(J.v0 * 3.6).toFixed(1)} km/h, inrun ${H.inrunLen.toFixed(1)} m`);
+  console.log(`   ${h.id} K-${h.K} HS-${h.HS}: best flight ${J.dist} m (baseline ${b ? b.dist : '-'}), air ${air.toFixed(2)} s (baseline ${b ? b.airT : '-'}), v0 ${(J.v0 * 3.6).toFixed(1)} km/h, inrun ${H.inrunLen.toFixed(1)} m`);
   check(!J.fell && J.dist <= h.HS * 1.05 && J.dist >= h.HS * .85, `${h.id}: best CPU flight lands at 0.85-1.05 HS (${J.dist} m of HS ${h.HS})`);
+  if (!b) continue;   // hills added on 2026-12-22 have no baseline
   const f = h.id === 'mamut' ? 1.05 : 1.2;   // the baseline mammoth already flew 5.7 s
   check(air >= b.airT * f, `${h.id}: flight lasts >= ${f}x the baseline (${air.toFixed(2)} s vs ${b.airT} s)`);
   check(H.inrunLen > 0 && J.dist > b.dist * f, `${h.id}: flies >= ${f}x as far as the baseline hill (${J.dist} vs ${b.dist} m)`);
@@ -90,5 +91,11 @@ for (const id of ['wapnica', 'soltys', 'mamut']) {
   const R = Array.from({ length: 200 }, (_, i) => C.windFor(i + 1, Hs)), mn = Math.min(...R), mx = Math.max(...R);
   check(mn <= -2.8 && mx >= 3.2, `drawn winds span tail ${mn} .. head ${mx} m/s (needs <= -2.8 and >= 3.2)`);
 }
+/* ---- 4. skis: every hill works with every CPU skill, and the two landings are a real choice */
+for (const h of C.HILLS) {
+  const H = C.buildHill(h, 'ski'), d = [0, .25, .5, .75, 1].map(s => C.simulate(H, C.autopilot(s), 0, 3));
+  check(H.gear === 'ski' && d.every(x => !x.fell) && d[4].dist > d[0].dist && d[4].dist >= h.HS * .85 && d[4].dist <= h.HS * 1.05, `skis ${h.id}: all CPU skills land, the best near HS ${h.HS} (${d.map(x => x.dist)})`);
+}
+check(C.GEAR.ski.fallTele < C.GEAR.ski.fallTwo && C.GEAR.ski.twoPen > C.GEAR.sled.twoPen, 'skis: the telemark is riskier and worth more than two-footed');
 console.log('\nFAILED:', fails ? fails + ' checks' : 'none');
 process.exit(fails ? 1 : 0);

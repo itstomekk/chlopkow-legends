@@ -48,7 +48,7 @@ Wybierz bohatera, wpisz imię i ruszaj. Jeśli trafiłeś tu przypadkiem: **[zag
 | 🏡 **Wieś do odkrywania** | Domy, pola, las, rzeka i kapliczki. Wypatruj znaków zapytania, bo za każdym kryje się zagadka. |
 | 👥 **Mieszkańcy i zadania** | Babcia Irenka prowadzi kronikę Chłopkowa, dziadek Zdzisiek ma swoje sprawy, a wioska skrywa małą tajemnicę. |
 | ❓ **Quiz o Chłopkowie** | 13 pytań, każde przypisane do miejsca na mapie. |
-| 🕹️ **Minigry** | Łapanie świnki Pepy, psy i jajka, strzelnica, kaczki, koszenie, **bieg na 100 metrów**, **Wojna Płynów** i **Bijatyka** w stylu Little Fighter 2: dwunastu zawodników, każdy z własnym specjalnym atakiem, kilka osób na jednym urządzeniu plus rywale z komputera. |
+| 🕹️ **Minigry** | Łapanie świnki Pepy, psy i jajka, strzelnica, kaczki, koszenie, **bieg na 100 metrów**, **Wojna Płynów** i **Bijatyka** w stylu Little Fighter 2: dwunastu zawodników, każdy z własnym specjalnym atakiem, kilka osób na jednym urządzeniu plus rywale z komputera. Nowe: **Zadyma** (strzelanina na dachach), **Kretowisko** (pojedynek pod ziemią), **Bitwa o Stodołę** (8 pól) i **Skoki narciarskie** (5 skoczni, Puchar Chłopkowa). [Szybkie menu gier](https://itstomekk.github.io/chlopkow-legends/gry.html). |
 | 🐕 **Pies towarzysz** | Za bohaterem chodzi pies (Frodo, a z `?dog=wajper` Wajper). |
 | 🎶 **Wieczór na wsi** | W stodole gra jazz. Warto zajrzeć. |
 | 💬 **Wspólny czat** | Opcjonalny czat graczy działa na Nostr. Imię i wejście do gry pojawiają się tam publicznie, o czym gra uprzedza przy starcie. |
@@ -143,6 +143,7 @@ Tablica i wordmark powstają ze skryptu `gen/brand/build_brand_assets.py`. Zasad
 
 - Repozytorium nie ma jeszcze pliku `LICENSE`. Jeśli chcesz użyć kodu albo grafik poza tym projektem, najpierw zapytaj w [zgłoszeniu](https://github.com/itstomekk/chlopkow-legends/issues).
 - Dane mapy: © współtwórcy [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Czcionka gry: Pixelify Sans, SIL Open Font License.
+- Rysunek kościoła w Zadymie, Kretowisku i Skokach powstał na podstawie zdjęć z Wikimedia Commons (Loraine, Rrudzik) i jest na licencji CC BY-SA 4.0. Ruch postaci w Zadymie korzysta ze stałych OpenSoldat (MIT). Pełne noty: [autorzy i licencje](https://itstomekk.github.io/chlopkow-legends/credits.html).
 - Grafiki pikselowe powstały w GPT Image i zostały obrobione skryptami z tego repozytorium.
 
 ---

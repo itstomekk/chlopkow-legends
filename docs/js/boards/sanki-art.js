@@ -1,4 +1,4 @@
-/* SKOKI NA SANKACH — scenery (loaded on demand with sanki-game.js).
+/* SKOKI NARCIARSKIE — scenery (loaded on demand with sanki-game.js).
    The hill stands where Tomek put it: on the grass between the rectory and the Melioranka, the landing slope running
    north toward the river. The viewer stands west of it looking east, so north is on the LEFT of the screen; the game
    mirrors the world layer for that (text is drawn un-mirrored through ctx.txt).
@@ -45,9 +45,23 @@
     return (SPR[key] = cv);
   }
 
+  /* ------------------------------------------------------------------ landmarks (docs/img/sanki_places.webp, gen/build_sanki_places.py) */
+  const LM = { img: new Image(), cells: null }; LM.img.src = 'img/sanki_places.webp';
+  fetch('img/sanki_places.json').then(r => (r.ok ? r.json() : null)).then(j => { LM.cells = j; }).catch(() => {});   // without them the plain silhouettes stay
+  const lmReady = n => !!(LM.cells && LM.cells[n] && LM.img.complete && LM.img.naturalWidth);
+  // What stands by each hill, so that you know the place without reading its name. The village lies far below the hill, so the landmarks are
+  // placed for the eye: [sprite, place at mid-flight (-1..1 of half the screen, + = the way of the jump), depth factor (1 = the hill, 0 = the horizon), height in px].
+  const NEARBY = {
+    wapnica: [['church', .92, .13, 74], ['wapnica', .52, .2, 84], ['sign', .2, .26, 44]],
+    kosciol: [['church', .55, .2, 210], ['cross', .86, .25, 72], ['cross', .24, .25, 60], ['lamp', .33, .26, 52], ['thuja', .8, .22, 80]],
+    soltys: [['church', .84, .13, 120], ['hall', .42, .2, 92], ['sign', .1, .25, 46], ['chapel', .72, .26, 62]],
+    mamut: [['church', .93, .1, 70], ['silo', .7, .17, 150], ['silo', .57, .18, 160], ['silo', .44, .19, 150], ['barn', .18, .22, 84], ['wagon', .4, .26, 32]],
+    melioranka: [['church', .86, .12, 110], ['windmill', .56, .18, 128], ['shop', .26, .21, 78], ['chapel', .74, .24, 60], ['sign', .05, .25, 44]],
+  };
+
   /* ------------------------------------------------------------------ the real village around the hill */
   // wx: metres along the hill (north positive, 0 at the table edge); d: metres east of the hill line (depth behind it).
-  function scene(A, venue, hill) {
+  function scene(A, venue, hill, pxm = 8) {
     const M = A && A.MAP, out = { items: [], church: null, rectory: null, yG: hill.land.ys[hill.land.ys.length - 1], view: 'east', venue };
     if (!M || !venue) return out;
     const vx = venue.x, vy = venue.y, sc = M.scale || 2, toW = y => (vy - y) / sc, toD = x => (x - vx) / sc;
@@ -66,6 +80,9 @@
     // the Melioranka: nearest water point north of the hill (drawn as a frozen strip beyond the outrun)
     const water = (M.water || []).filter(p => p.y < vy).sort((a, b) => Math.hypot(a.x - vx, a.y - vy) - Math.hypot(b.x - vx, b.y - vy))[0];
     out.riverWx = water ? toW(water.y) : null;
+    const mid = hill.HS * .45, sx0 = (wx, d) => (wx - mid) * pxm * D0 / (D0 + d), near = (NEARBY[hill.id] || []).map(([n, u, f, px]) => ({ t: 'spr', n, wx: mid + u * 480 / (pxm * f), d: D0 / f - D0, hm: px / (pxm * f), px, X: u * 480 }));
+    if (near.length) out.items = out.items.filter(o => o.t !== 'church' && !near.some(q => o.d < q.d + 12 && Math.abs(sx0(o.wx, o.d) - q.X) < q.px * .75 + 14));   // keep the view of a landmark free
+    for (const q of near) { q.wm = q.hm * 2.6; out.items.push(q); }
     out.items.sort((a, b) => b.d - a.d);   // far first
     return out;
   }
@@ -105,6 +122,11 @@
       const f = D0 / (D0 + it.d), x = W / 2 + (it.wx - cam.x) * pxm * f;
       const ww = (it.wm || 8) * pxm * f; if (x + ww < -60 || x - ww > W + 60) continue;
       const base = horizon + (groundY - horizon) * f, col = mix(NEAR, FAR, Math.min(1, it.d / 300)), s = pxm * f;
+      if (it.t === 'spr' || it.t === 'church' && lmReady('church')) {
+        const n = it.n || 'church', q = LM.cells && LM.cells[n]; if (!lmReady(n)) continue; const hh = (it.n ? it.hm : it.tower) * s, wd = hh * q[2] / q[3];
+        c.save(); c.translate(x, base + 1); if (k.mir) c.scale(-1, 1); c.imageSmoothingEnabled = hh < q[3] * .75; c.drawImage(LM.img, q[0], q[1], q[2], q[3], -wd / 2, -hh, wd, hh);
+        c.restore(); continue;
+      }
       if (it.t === 'tree') {
         const spr = sprite(it.sp, it.v), hh = it.hm * s, wd = hh * spr.width / spr.height;
         c.globalAlpha = Math.max(.35, 1 - it.d / 420); c.drawImage(spr, x - wd / 2, base - hh, wd, hh); c.globalAlpha = 1;
@@ -194,16 +216,22 @@
     c.strokeStyle = '#4a3a2e'; c.lineWidth = Math.max(1.2, pxm * .16); c.beginPath(); { let st = false; for (let x = Math.max(0, x0); x <= x1; x += step) { const p = C.surf(hill, x); if (p.s > hill.HS * 1.2) break; const X = sx(x), Y = sy(p.y + wallH + .25); if (!st) { c.moveTo(X, Y); st = true; } else c.lineTo(X, Y); } } c.stroke();
     c.fillStyle = 'rgba(60,80,130,.25)';
     for (let x = Math.max(1, Math.floor(x0)); x <= x1; x += 2) { const p = C.surf(hill, x); if (p.s > hill.HS * 1.2) break; c.fillRect(sx(x), sy(p.y) + 2, 1, 3); }
-    c.font = '10px PixelifySans';
+    c.font = '13px PixelifySans';
+    const markEvery = every * pxm < 34 ? every * 2 : every;   // labels never closer than ~34 px
     for (let dd = every; dd <= hill.HS * 1.15; dd += every) {
       const p = C.atDist(hill, dd), X = sx(p.x), Y = sy(p.y); if (X < -20 || X > W + 20) continue;
       c.fillStyle = 'rgba(40,90,200,.55)'; c.fillRect(X - 1, Y, 2, 7);
-      c.fillStyle = '#1b2747'; k.txt(`${dd}`, X, sy(p.y + wallH) - 4, 'center');
+      if (dd % markEvery) continue;
+      c.fillStyle = '#1b2747'; k.txt(`${dd}`, X, sy(p.y + wallH) - 5, 'center');
     }
     const mark = (d, col, w) => { const p = C.atDist(hill, d), X = sx(p.x), Y = sy(p.y); if (X < -40 || X > W + 40) return; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(X, sy(p.y + wallH)); c.lineTo(X, Y + 8); c.stroke(); };
     mark(hill.K, '#d8262c', 3); mark(hill.HS, '#2f6fd8', 3); if (k.best > 0) mark(k.best, '#2f7f4a', 2);
-    const tag = (d, col, label) => { const p = C.atDist(hill, d), X = sx(p.x); if (X < -40 || X > W + 40) return; c.font = '10px PixelifySans'; c.fillStyle = col; k.txt(label, X, sy(p.y + wallH) - 16, 'center'); };
-    tag(hill.K, '#b81e24', `K ${hill.K}`); tag(hill.HS, '#2a5bb8', `HS ${hill.HS}`); if (k.best > 0 && Math.abs(k.best - hill.K) > 4 && Math.abs(k.best - hill.HS) > 4) tag(k.best, '#2f7f4a', k.lang === 'pl' ? `REKORD ${k.best.toFixed(0)}` : `BEST ${k.best.toFixed(0)}`);
+    const tag = (d, col, label, dy = 21) => { const p = C.atDist(hill, d), X = sx(p.x); if (X < -90 || X > W + 90) return; c.font = '13px PixelifySans'; c.fillStyle = col; k.txt(label, X, sy(p.y + wallH) - dy, 'center'); };
+    tag(hill.K, '#8e1419', `K ${hill.K}`); tag(hill.HS, '#173f8a', `HS ${hill.HS}`);
+    if (k.best > 0) tag(k.best, '#1f5c35', k.lang === 'pl' ? `DZIŚ ${k.best.toFixed(0)}` : `TODAY ${k.best.toFixed(0)}`, 36);
+    if (k.record > 0) {   // the longest jump ever made on this hill on this computer: a golden line across the slope
+      mark(k.record, '#c98a00', 4); tag(k.record, '#7a4f00', k.lang === 'pl' ? `REKORD ${k.record.toFixed(1)}` : `RECORD ${k.record.toFixed(1)}`, 51);
+    }
     // judges' tower: glass booth on legs by the K point
     const kp = C.atDist(hill, hill.K * .85), tx = sx(kp.x + 4), tb = sy(kp.y + 10), tw = Math.max(26, pxm * 5), th = Math.max(14, pxm * 2.2);
     if (tx > -60 && tx < W + 60) {
@@ -217,23 +245,64 @@
       if (X < -60 || X > W + 60) continue;
       windsock(c, X, Y0, len, head >= 0 ? -1 : 1, Math.min(1, Math.max(head >= 0 ? head : -head, ws * .25) / 3.6), k.time, Math.max(1, pxm / 8));
     }
-    // outrun: fence, spectators, then the frozen Melioranka with reeds
+    // outrun: where riders really stop (past the bottom of the slope): a board fence, flags, the crowd, then the frozen Melioranka
     const endX = L.xs[Math.min(L.xs.length - 1, Math.round(hill.HS * 1.3 / L.DS))];
-    const fenceX = endX + 4, rX = Math.max(fenceX + 20, scene.riverWx !== null && scene.riverWx > fenceX + 20 ? scene.riverWx : fenceX + 24);
-    for (let i = 0; i < 46; i++) {
-      const X = sx(fenceX - 30 + (i % 23) * 1.3), Y = sy(yG) - 6 - Math.floor(i / 23) * 7 - (i * 7 % 3); if (X < -10 || X > W + 10) continue;
-      c.fillStyle = ['#34405c', '#4a3a2e', '#5b6577', '#2e3a33', '#6b5a4a', '#3d3d4a'][i % 6]; c.fillRect(X, Y - 2, Math.max(3, pxm * .35), Math.max(5, pxm * .6)); c.fillStyle = '#f2c9a0'; c.fillRect(X, Y - 5, Math.max(3, pxm * .35), 3);
-    }
-    c.fillStyle = '#5a3a1e'; for (let x = fenceX - 34; x < fenceX + 6; x += 2.5) { const X = sx(x); if (X > -5 && X < W + 5) c.fillRect(X, gY - Math.max(4, pxm * .9), 2, Math.max(4, pxm * .9)); }
-    c.fillRect(sx(fenceX - 34), gY - Math.max(4, pxm * .9), (sx(fenceX + 6) - sx(fenceX - 34)), 2);
+    const bottomX = hill.outBottom - hill.ox, fenceX = bottomX + 30, rX = Math.max(fenceX + 14, scene.riverWx !== null && scene.riverWx > fenceX + 14 ? scene.riverWx : fenceX + 18);
+    outrun(c, k, bottomX - 48, fenceX, gY);
     const R0 = sx(rX), R1 = sx(rX + 12);
     if (Math.max(R0, R1) > -20 && Math.min(R0, R1) < W + 20) {
       c.fillStyle = '#b9d4ea'; c.fillRect(Math.min(R0, R1), gY + 1, Math.abs(R1 - R0), Math.max(4, pxm * .7));
       c.fillStyle = '#7c6a46'; for (let x = rX - 1.5; x < rX + 13.5; x += .7) { const X = sx(x); c.fillRect(X, gY - 2 - ((x * 7) % 3) * pxm * .3, 1, 3 + ((x * 7) % 3) * pxm * .3); }
     }
     // a few snowy spruces at the foot of the mound and the tower (in the hill plane)
-    const pines = [bx0 - 4, bx0 - 9, -P.length * .25 * .35, endX - 40, endX - 52, rX + 16, rX + 24];
+    const pines = [bx0 - 4, bx0 - 9, -P.length * .25 * .35, endX - 40, endX - 52, rX + 16, rX + 24];   // drawn last: in front of the foot of the mound
     pines.forEach((x, i) => { const X = sx(x); if (X < -40 || X > W + 40) return; const spr = sprite('pine', i % 2), hh = (9 + (i % 3) * 3) * pxm, wd = hh * spr.width / spr.height; c.drawImage(spr, X - wd / 2, gY - hh + 2, wd, hh); });
+  }
+
+  /* the outrun stands: fixed little figures (bigger than the world scale, so they read), arms up after a good jump (k.cheer 0..1),
+     hands on heads after a fall (k.ooh), flags that wave with the live wind. No advertising. */
+  const COATS = ['#c8423c', '#2f6fd8', '#3d8a55', '#8a5ac0', '#d98a2b', '#4a5570', '#b83a6a', '#2e8f9a'];
+  const FLAGS = [['#f4f4f0', '#d8262c'], ['#ffd21f', '#1f7a3a'], ['#f4f4f0', '#d8262c'], ['#2f6fd8', '#f4f4f0'], ['#d8262c', '#ffd21f']];
+  function outrun(c, k, x0, x1, gY) {
+    const { W, H, pxm, sx, time } = k, cheer = k.cheer || 0, ooh = k.ooh || 0;
+    if (gY > H + 80 || gY < -40) return;
+    const A = sx(x0), B = sx(x1);
+    if (Math.max(A, B) < -80 || Math.min(A, B) > W + 80) return;
+    // flags on poles behind the crowd
+    const wind = k.wind ? k.wind.head : 0, blow = wind >= 0 ? -1 : 1, wave = .5 + Math.min(1, Math.abs(wind) / 3);
+    for (let i = 0, x = x0 + 4; x < x1; i++, x += Math.max(9, 70 / pxm)) {
+      const X = sx(x); if (X < -40 || X > W + 40) continue;
+      const top = gY - 74 - (i % 2) * 10, [c1, c2] = FLAGS[i % FLAGS.length];
+      c.strokeStyle = '#3a4560'; c.lineWidth = 2; c.beginPath(); c.moveTo(X, gY - 8); c.lineTo(X, top); c.stroke();
+      for (let s = 0; s < 8; s++) {
+        const yy = Math.sin(time * (4 + wave * 3) + s * .8 + i) * (s * .45) * wave;
+        c.fillStyle = c1; c.fillRect(X + blow * s * 3.4 - (blow < 0 ? 3.6 : 0), top + yy, 3.6, 8);
+        c.fillStyle = c2; c.fillRect(X + blow * s * 3.4 - (blow < 0 ? 3.6 : 0), top + 8 + yy, 3.6, 8);
+      }
+    }
+    // the fence
+    c.fillStyle = '#5a3a1e'; const L = Math.min(A, B), R = Math.max(A, B);
+    for (let X = L; X <= R; X += 14) if (X > -10 && X < W + 10) c.fillRect(X, gY - 17, 3, 15);
+    c.fillRect(L, gY - 15, R - L, 3);
+    // the crowd: two rows, back row first
+    for (let row = 1; row >= 0; row--) {
+      const step = 15, n = Math.floor((R - L - 8) / step);
+      for (let i = 0; i < n; i++) {
+        const X = L + 8 + i * step + row * 7; if (X < -16 || X > W + 16) continue;
+        const h = (i * 37 + row * 11) % 17, hop = cheer > 0 ? Math.max(0, Math.sin(time * 11 + i * 1.7 + row)) * 6 * cheer : Math.sin(time * 1.6 + i) * .6;
+        const Y = gY - 2 - row * 11 - hop;
+        c.fillStyle = COATS[(i * 3 + row * 5 + h) % COATS.length]; c.fillRect(X - 5, Y - 14, 10, 14);
+        c.fillStyle = '#232a40'; c.fillRect(X - 4, Y, 3, 4); c.fillRect(X + 1, Y, 3, 4);
+        c.fillStyle = '#f2c9a0'; c.fillRect(X - 3.5, Y - 21, 7, 7);
+        c.fillStyle = COATS[(i + h) % COATS.length]; c.fillRect(X - 4, Y - 23, 8, 3); c.fillStyle = '#f4f4f0'; c.fillRect(X - 1.5, Y - 26, 3, 3);
+        c.strokeStyle = COATS[(i * 3 + row * 5 + h) % COATS.length]; c.lineWidth = 2.6; c.lineCap = 'round';
+        c.beginPath();
+        if (cheer > .05 && (h % 4 !== 0 || cheer > .6)) { const w = Math.sin(time * 9 + i) * 3; c.moveTo(X - 4, Y - 12); c.lineTo(X - 9 + w, Y - 24); c.moveTo(X + 4, Y - 12); c.lineTo(X + 9 + w, Y - 24); }
+        else if (ooh > .05) { c.moveTo(X - 4, Y - 12); c.lineTo(X - 8, Y - 17); c.lineTo(X - 4, Y - 21); c.moveTo(X + 4, Y - 12); c.lineTo(X + 8, Y - 17); c.lineTo(X + 4, Y - 21); }
+        else { c.moveTo(X - 5, Y - 12); c.lineTo(X - 7, Y - 4); c.moveTo(X + 5, Y - 12); c.lineTo(X + 7, Y - 4); }
+        c.stroke();
+      }
+    }
   }
 
   // a windsock on a pole, in whatever coordinates the context is in: pole base (x, y), pole height h px, dir = +1 / -1 the way the air blows

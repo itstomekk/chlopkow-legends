@@ -48,7 +48,7 @@ for hid, s in sim.items():
     check(d[0] < d[1] <= d[2] + .5 and s["K"] * .5 < d[0] and d[2] <= s["HS"] * 1.05, f"{hid} K-{s['K']} HS-{s['HS']}: skill orders the distance, weakest > 0.5 K, best <= 1.05 HS ({d})")
     if s["K"] >= 50:   # as in DSJ2, on a small hill the headwind's inrun drag costs about as much as it gives in the air
         check(s["windy"][1] > s["windy"][0], f"{hid}: head wind carries further than tail wind ({s['windy']})")
-check(len(sim) == 3, f"three hills simulated ({list(sim)})")
+check(len(sim) == 5, f"five hills simulated ({list(sim)})")
 pt = subprocess.run(["node", os.path.join(ROOT, "test/sanki_physics_test.js")], capture_output=True, text=True, timeout=180)
 check(pt.returncode == 0, "node physics test (test/sanki_physics_test.js): leaning, flight time, wind" + ("" if pt.returncode == 0 else "\n" + pt.stdout[-2500:]))
 for fn in ["sanki.js", "sanki-core.js", "sanki-art.js", "sanki-sound.js", "sanki-game.js"]:
@@ -69,11 +69,11 @@ with sync_playwright() as p:
     pg.keyboard.press("KeyN"); pg.locator("#player-name-input").fill("Tester"); pg.keyboard.press("Enter")
     pg.wait_for_function("__game.scene === 'play'"); time.sleep(.3)
     ev = pg.evaluate
-    res_js = "performance.getEntriesByType('resource').map(r => r.name).filter(n => /sanki-(core|art|sound|game)\\.js/.test(n)).length"
+    res_js = "performance.getEntriesByType('resource').map(r => r.name).filter(n => /sanki-(core|art|jumper|sound|game)\\.js/.test(n)).length"
 
     # ---- lazy loading: the page carries only the descriptor
     check(ev(res_js) == 0 and ev("!window.__sankiCore && !__sanki.create && __sanki.status === 'idle'"), "before the lobby opens, sanki-core.js / sanki-game.js are not loaded")
-    check(ev("ARK_BOARDS.sanki.title(true)") == "SKOKI NA SANKACH" and ev("ARK_BOARDS.sanki.title(false)") == "SLED JUMPING", "titles PL/EN")
+    check(ev("ARK_BOARDS.sanki.title(true)") == "SKOKI NARCIARSKIE" and ev("ARK_BOARDS.sanki.title(false)") == "SKI JUMPING", "titles PL/EN")
     v = ev("__board.venues.sanki")
     re_ = next(p_ for p_ in mp["pois"] if p_["key"] == "rectory"); wn = min((w_ for w_ in mp["water"] if w_["y"] < re_["y"]), key=lambda w_: (w_["x"] - re_["x"]) ** 2 + (w_["y"] - re_["y"]) ** 2)
     want = {"x": round(re_["x"] + (wn["x"] - re_["x"]) * .5), "y": round(re_["y"] + (wn["y"] - re_["y"]) * .5)}
@@ -86,16 +86,16 @@ with sync_playwright() as p:
     pg.wait_for_function("!!__board.ui", timeout=4000)
     check(ev("__board.ui.id === 'sanki' && __board.ui.lobby"), "E at the flag opens the lobby")
     pg.wait_for_function("__sanki.status === 'ok'", timeout=8000)
-    check(ev(res_js) == 4 and ev("!!window.__sankiCore && typeof __sanki.create === 'function' && !!__sanki.art && !!__sanki.sound"), "opening the lobby loads the four game files (core, art, sound, game)")
+    check(ev(res_js) == 5 and ev("!!window.__sankiCore && typeof __sanki.create === 'function' && !!__sanki.art && !!__sanki.sound"), "opening the lobby loads the five game files (core, art, jumper, sound, game)")
     check(ev("__sanki.HILLS.every(h => { const c = __sankiCore.HILLS.find(x => x.id === h.id); return c && h.pl.startsWith(c.pl) && h.en.startsWith(c.en) && h.pl.endsWith('K-' + c.K); }) && __sanki.HILLS.length === __sankiCore.HILLS.length"), "lobby hill names match the physics core hills")
     time.sleep(.5)
     hills = ev("[...document.querySelectorAll('.board-opt[data-opt=hill] option')].map(o => o.textContent)")
-    check(len(hills) == 4 and hills[-1] == "LOSOWA" and "SKOCZNIA SOŁTYSA K-100" in hills, f"lobby picks a hill or random (bigger hills K-70 / 100 / 140): {hills}")
+    check(len(hills) == 6 and hills[-1] == "LOSOWA" and "SKOCZNIA SOŁTYSA K-100" in hills, f"lobby picks a hill or random (bigger hills K-70 / 100 / 140): {hills}")
     ctrls = ev("[...document.querySelectorAll('.board-slot')[0].querySelectorAll('[data-k=ctrl] option')].map(o => o.value)")
     check("touch" in ctrls and "kb1" in ctrls, f"keyboard and mouse/touch schemes offered ({ctrls})")
     pg.screenshot(path=f"{SHOTS}/sanki_lobby_desktop.png")
     ev("__board.close()"); ev("__board.open('sanki')"); time.sleep(.2)
-    check(ev("document.querySelectorAll('script[data-board=sanki]').length") == 4 and ev(res_js) == 4, "reopening reuses the loaded code (no second download)")
+    check(ev("document.querySelectorAll('script[data-board=sanki]').length") == 5 and ev(res_js) == 5, "reopening reuses the loaded code (no second download)")
 
     def slots(*spec):
         chars = ["arek", "damian", "edytka", "soltys"]; out = []
@@ -108,7 +108,7 @@ with sync_playwright() as p:
         ev(f"Object.keys(__sanki.tune).forEach(k => delete __sanki.tune[k]); Object.assign(__sanki.tune, {tune})")
         if not ev("!!__board.ui"): ev("__board.open('sanki')")
         pg.wait_for_function("__sanki.status === 'ok'")
-        ev(f"__board.setOpts({{hill: '{hill}'}})"); ev(f"__board.setSlots({slots(*spec)})")
+        ev(f"__board.setOpts({{hill: '{hill}', gear: 'sled', mode: 'single'}})"); ev(f"__board.setSlots({slots(*spec)})")
         ok = ev("__board.start()"); ev("__board.pause()"); ev("__board.step(40)")
         return ok
 
@@ -233,7 +233,7 @@ with sync_playwright() as p:
     check(q["tries"] == 1 and q["unit"] == "points" and len(q["history"]) == 2 and q["best"] > 0, f"save: one try, points, two human results ({q['history']})")
     ev("__board.step(60)"); pg.screenshot(path=f"{SHOTS}/sanki_results_desktop.png")
     lines = ev("(() => { const l = []; ARK.HOOKS.questLog.forEach(f => f(l)); return l.map(x => x[0]); })()")
-    check(any("Skoki na sankach" in x for x in lines), "quest log lists the minigame")
+    check(any("Skoki narciarskie" in x for x in lines), "quest log lists the minigame")
     check(abs(ev("__board.cpuBase('sanki')") - sum(q["history"]) / 2) < .01, "the next PRZECIĘTNIAK is the average of the human results")
     ev("__board.toLobby()")
 
@@ -384,7 +384,7 @@ with sync_playwright() as p:
     fly(); time.sleep(.8); sL = ev(G)["sound"]
     gl = ev(G)["jump"]
     check(gl["phase"] in ("landed", "fallen") and sL["contact"] and sL["gain"]["hiss"] > .04 and sL["rms"] > 1e-4, f"landing slide: snow hiss back (gain {sL['gain']['hiss']}, speed {gl['v']:.1f} m/s, rms {sL['rms']})")
-    ev("__board.step(200)"); time.sleep(.8); sN = ev(G); sN2 = sN["sound"]
+    ev("__board.step(560)"); time.sleep(.8); sN = ev(G); sN2 = sN["sound"]
     check(sN["jump"]["phase"] in ("gate", "inrun") and sN2["gain"]["hiss"] < .01 and not sN2["contact"], f"next jump waits at the gate: hiss off again ({sN2['gain']['hiss']})")
     check(all(e_ in sL["events"] for e_ in ["bell", "takeoff", "land"]), f"one-shots fired: {sL['events']}")
     ev("window.__sndRef = __sanki.game.snd"); ev("__board.toLobby()")
@@ -420,7 +420,7 @@ with sync_playwright() as p:
     check(all(ow), f"mobile lobby has no horizontal overflow {ow}")
     m.screenshot(path=f"{SHOTS}/sanki_lobby_mobile.png")
     mev("Object.assign(__sanki.tune, {seed: 4, wind: 1})")
-    mev(f"__board.setSlots({slots(('human', 'touch'), ('cpu', 'kb2'))})"); mev("__board.setOpts({hill: 'wapnica'})")
+    mev(f"__board.setSlots({slots(('human', 'touch'), ('cpu', 'kb2'))})"); mev("__board.setOpts({hill: 'wapnica', gear: 'sled'})")
     mev("__board.start()"); mev("__board.pause()"); mev("__board.step(40)")
     cv = m.locator("#board-canvas").bounding_box()
     m.touchscreen.tap(cv["x"] + cv["width"] / 2, cv["y"] + cv["height"] / 2); mev("__board.step(2)")
@@ -433,7 +433,7 @@ with sync_playwright() as p:
     check(not merrs, f"no page errors on mobile {merrs}")
     # ---- touch: a finger dragged down in the air is a LEAN (not an instant landing); a tap lands (decided on release); real touch events via CDP
     mev("__board.toLobby()"); mev("Object.keys(__sanki.tune).forEach(k => delete __sanki.tune[k]); Object.assign(__sanki.tune, {seed: 4, wind: 0})")
-    mev(f"__board.setSlots({slots(('human', 'touch'))})"); mev("__board.setOpts({hill: 'wapnica'})")
+    mev(f"__board.setSlots({slots(('human', 'touch'))})"); mev("__board.setOpts({hill: 'wapnica', gear: 'sled'})")
     mev("__board.start()"); mev("__board.pause()"); mev("__board.step(40)")
     cv = m.locator("#board-canvas").bounding_box(); tx_, ty_ = cv["x"] + cv["width"] / 2, cv["y"] + cv["height"] / 2
     m.touchscreen.tap(tx_, ty_); mev("__board.step(2)")

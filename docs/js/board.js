@@ -19,7 +19,9 @@
      PRZECIĘTNIAK (average-based) computer, no medal/record marks on the flag, quest log or result screen; the results screen is just the
      final ranking. Old saved records of such a board are removed when its lobby opens.
      sharedControls: true  lets human players share one control scheme (turn-based boards such as the sled jumping);
-     game.pointer also receives the raw PointerEvent as a 5th argument;   game.dispose() (optional) is called once when its run ends;   gamepad buttons A / B (X) arrive as the 'jump' / 'tele' actions. */
+     game.pointer also receives the raw PointerEvent as a 5th argument;   game.dispose() (optional) is called once when its run ends;   gamepad buttons A / B (X) arrive as the 'jump' / 'tele' actions;
+     unranked(opts): true = this run keeps no records (a cup mode) while the board's records stay as they are;   game.drawResults(c, rows, doneT) (optional)
+     replaces the result table;   schemeName: { kb1: PL => text }  short names for control schemes with many keys;   slotOption.shared: players may pick the same value;   game.menuPx (optional) is the size of the ESC hint. */
 'use strict';
 window.ARK_BOARDS = window.ARK_BOARDS || {};
 window.ARK_BOARD_REGISTER = def => { window.ARK_BOARDS[def.id] = def; };
@@ -192,6 +194,7 @@ window.addEventListener('ark-ready', () => {
   function schemeLabel(def, s) {
     if (s === 'touch') return T.touch;
     if (s.startsWith('pad')) return T.pad(s.slice(3));
+    if (def.schemeName && def.schemeName[s]) return def.schemeName[s](PL);
     const k = def.keys[s]; return def.actions.map(a => keyName(k[a])).join(' / ');
   }
   function onKeyDown(e) {
@@ -274,7 +277,7 @@ window.addEventListener('ark-ready', () => {
     const used = {};
     if (!ui.def.sharedControls) for (const s of act) if (s.type === 'human') { if (used[s.ctrl]) return T.errSame + schemeLabel(ui.def, s.ctrl); used[s.ctrl] = 1; }   // turn-based boards: players may share a scheme
     const so = ui.def.slotOption;
-    if (so) { const seen = {}; for (const s of act) { if (seen[s[so.key]]) return T.errSub + (so.values(PL).find(v => v[0] === s[so.key]) || [0, s[so.key]])[1]; seen[s[so.key]] = 1; } }
+    if (so && !so.shared) { const seen = {}; for (const s of act) { if (seen[s[so.key]]) return T.errSub + (so.values(PL).find(v => v[0] === s[so.key]) || [0, s[so.key]])[1]; seen[s[so.key]] = 1; } }
     return null;
   }
   const css = {
@@ -415,10 +418,11 @@ window.addEventListener('ark-ready', () => {
       return p;
     });
     for (const p of players) atlas(p.atlas);
-    if (recOn(def)) { const r0 = rec(def); r0.tries++; A.save(); }
+    const unranked = !!(def.unranked && def.unranked(ui.opts));
+    if (recOn(def) && !unranked) { const r0 = rec(def); r0.tries++; A.save(); }
     const api = { A, PL, W, H, players, opts: { ...ui.opts }, drawSprite, atlas, sfx, down: (p, a) => isDown(p, a), keyLabel: (p, a) => (def.keys[p.ctrl] ? keyName(def.keys[p.ctrl][a]) : (a === 'left' ? 'LB' : 'RB')) };
     endRun();   // ENTER / R after the results starts a fresh run
-    run = { def, players, game: def.create(api), phase: 'count', t: 0, time: 0, doneT: 0, results: null, cpuBase: base, cpuSource: ref.source, cpuTrace: ref.trace };
+    run = { def, unranked, players, game: def.create(api), phase: 'count', t: 0, time: 0, doneT: 0, results: null, cpuBase: base, cpuSource: ref.source, cpuTrace: ref.trace };
     held.clear(); events.length = 0;
     showLobby(false); resize(); ui.cvs.focus();
     last = 0; acc = 0; if (!raf) raf = requestAnimationFrame(loop);
@@ -430,7 +434,7 @@ window.addEventListener('ark-ready', () => {
     const key = r => (r.score == null ? Infinity : def.score.lower ? r.score : -r.score);
     res.sort((a, b) => key(a) - key(b));
     res.forEach((r, i) => { r.place = r.score == null ? null : i + 1; });
-    if (!recOn(def)) {   // no records: just the final ranking (+ the cheer when a human wins), nothing is stored
+    if (!recOn(def) || run.unranked) {   // no records: just the final ranking (+ the cheer when a human wins), nothing is stored
       if (res[0] && res[0].score != null && !res[0].player.cpu && A.celebrate) A.celebrate();
       run.results = res; run.phase = 'done'; run.doneT = 0;
       return;
@@ -484,8 +488,8 @@ window.addEventListener('ark-ready', () => {
     c.setTransform(k, 0, 0, k, (cv.width - W * k) / 2, (cv.height - H * k) / 2);
     c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
     run.game.draw(c, run.phase, run.t);
-    if (run.phase === 'done' && run.doneT > .6) drawResults(c);
-    else { c.font = '10px PixelifySans'; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillText(T.menu, W / 2, H - 6); c.textAlign = 'left'; }
+    if (run.phase === 'done' && run.doneT > .6) { if (run.game.drawResults) run.game.drawResults(c, run.results, run.doneT); else drawResults(c); }
+    else { c.font = `${run.game.menuPx || 10}px PixelifySans`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillText(T.menu, W / 2, H - 6); c.textAlign = 'left'; }
     c.restore();
   }
   function drawMedal(c, x, y, r, m) {

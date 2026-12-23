@@ -38,3 +38,14 @@ gen/wapnica/satellite_reference.png
 gen/brawl/parallax-review/*.png
 gen/brawl/parallax-review/*.gif
 gen/brawl/parallax-review/*.mp4
+
+# arenas, ski hills, barn battle: raw image sheets, review stills and test logs stay local
+gen/arena/raw/
+gen/arena/review/
+gen/arena/*.png
+gen/arena/*.log
+gen/narty/*.png
+gen/sanki-feedback/*.png
+gen/tanks/*.png
+gen/stodola/stodola_*.png
+gen/stodola/gry_menu.png
