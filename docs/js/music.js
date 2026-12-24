@@ -17,7 +17,7 @@
 'use strict';
 (() => {
   const OFF_PARAM = new URLSearchParams(location.search).get('music') === '0';
-  const QUIET_BOARDS = ['sanki', 'stodola', 'zadyma', 'kretowisko'];   // boards with their own sound effects: no village music over them
+  const QUIET_BOARDS = ['sanki', 'stodola', 'zadyma', 'kretowisko', 'wertepy'];   // boards with their own sound effects: no village music over them
   const DIRECT_SLED = QUIET_BOARDS.includes(new URLSearchParams(location.search).get('play'));
   const MUTE_KEY = 'arek-music-muted';
   let muted = OFF_PARAM; try { if (localStorage.getItem(MUTE_KEY) === '1') muted = true; } catch (e) { }
