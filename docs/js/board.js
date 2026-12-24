@@ -21,7 +21,7 @@
      sharedControls: true  lets human players share one control scheme (turn-based boards such as the sled jumping);
      game.pointer also receives the raw PointerEvent as a 5th argument;   game.dispose() (optional) is called once when its run ends;   gamepad buttons A / B (X) arrive as the 'jump' / 'tele' actions;
      unranked(opts): true = this run keeps no records (a cup mode) while the board's records stay as they are;   game.drawResults(c, rows, doneT) (optional)
-     replaces the result table;   schemeName: { kb1: PL => text }  short names for control schemes with many keys;   slotOption.shared: players may pick the same value;   game.menuPx (optional) is the size of the ESC hint. */
+     replaces the result table;   schemeName: { kb1: PL => text }  short names for control schemes with many keys;   slotOption.shared: players may pick the same value;   game.menuPx (optional) is the size of the ESC hint, game.menuAt [x, y] its place;   game.onKey(e) (optional) sees every new key press during a run, true = handled. */
 'use strict';
 window.ARK_BOARDS = window.ARK_BOARDS || {};
 window.ARK_BOARD_REGISTER = def => { window.ARK_BOARDS[def.id] = def; };
@@ -204,7 +204,7 @@ window.addEventListener('ark-ready', () => {
     e.preventDefault(); e.stopImmediatePropagation();
     if (run.phase === 'done') { if (run.doneT > .8 && (e.code === 'Enter' || e.code === 'KeyR' || e.code === 'Space')) startRun(); return; }
     if (e.repeat || held.has(e.code)) return;
-    held.add(e.code);
+    held.add(e.code); if (run.game.onKey && run.game.onKey(e)) return;
     for (const p of run.players) if (!p.cpu && ui.def.keys[p.ctrl]) for (const a of ui.def.actions) if (ui.def.keys[p.ctrl][a] === e.code) events.push({ slot: p.slot, action: a });
   }
   function onKeyUp(e) { if (!ui) return; held.delete(e.code); e.stopImmediatePropagation(); if (run) e.preventDefault(); }
@@ -489,7 +489,7 @@ window.addEventListener('ark-ready', () => {
     c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
     run.game.draw(c, run.phase, run.t);
     if (run.phase === 'done' && run.doneT > .6) { if (run.game.drawResults) run.game.drawResults(c, run.results, run.doneT); else drawResults(c); }
-    else { c.font = `${run.game.menuPx || 10}px PixelifySans`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillText(T.menu, W / 2, H - 6); c.textAlign = 'left'; }
+    else { c.font = `${run.game.menuPx || 10}px PixelifySans`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.8)'; c.fillText(T.menu, ...(run.game.menuAt || [W / 2, H - 6])); c.textAlign = 'left'; }
     c.restore();
   }
   function drawMedal(c, x, y, r, m) {

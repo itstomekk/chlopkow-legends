@@ -110,10 +110,11 @@
  *
  * KNOWN APPROXIMATIONS / DEVIATIONS
  *   * RNG: mulberry32, not the ROM's stream. Keyboard "last pressed direction wins" is a UI concern.
- *   * The barn explosion (39 frames, ASM 6672 / 6057-6089) and the 128-frame stage-clear tail (ASM 263-285) are skipped:
- *     phase becomes 'lost' (base) in the frame the barn is hit and 'won' in the frame the last enemy explosion ends.
- *     After that step() only advances `frame` (events are cleared, nothing else changes).
- *   * The two-player 1000-point bonus and statistics screens are not modelled; the 8-bit Seconds_Counter wrap bug is not
+ *   * create({ tail: n }) plays on for n frames after the last enemy explosion (the ROM plays on for 128, ASM 263-285;
+ *     state.clearing = true, the barn cannot be hit) before phase becomes 'won', and after a loss the enemies keep
+ *     moving while the players' input is ignored. Default 0: phase changes at once and step() only advances `frame`.
+ *     The barn explosion itself (39 frames, ASM 6672 / 6057-6089) is drawn by the UI.
+ *   * campaign() gives 1000 points for a cleared stage to the player with more kills (2P, no bonus on a tie). The 8-bit Seconds_Counter wrap bug is not
  *     reproduced (AI phases never wrap back to "random").
  *   * Enemy types are drawn from the roster at ACTIVATION (end of the spawn star, ASM 6252-6283), the bonus flag at
  *     spawn start (6213-6223), exactly like the ROM. Spawn stars of players take ~37 frames, enemies 56 (28 dispatches).
@@ -171,8 +172,8 @@
       'BB.~~~~~~~.BB',
       '...~~GIG~~...',
       'S..~~III~~..S',
-      '...G~~.~~G...',
-      '.BB.G...G.BB.',
+      '...G~~S~~G...',
+      '.BB.G.B.G.BB.',
       '.B..BB.BB..B.',
       '.B.S..G..S.B.',
       '..B.......B..',
@@ -196,13 +197,13 @@
     { id: 'sad', pl: 'SAD', en: 'THE ORCHARD', map: [
       '.............',
       '.G.G.G.G.G.G.',
-      '.B.B.B.B.B.B.',
+      '.B.B.BSB.B.B.',
       '.G.G.G.G.G.G.',
       '.B.B.S.S.B.B.',
       '.G.G.G.G.G.G.',
-      'SB.B.B.B.B.BS',
+      'SB.B.BBB.B.BS',
       '.G.G.G.G.G.G.',
-      '.B.S.B.B.S.B.',
+      '.B.S.BBB.S.B.',
       '.G.G.G.G.G.G.',
       '.B.B.....B.B.',
       '.............',
@@ -220,7 +221,7 @@
       '....I.B.I....',
       '.BBBI...IBBB.',
       '.BSB..B..BSB.',
-      '.B.B.....B.B.',
+      '.B.BB...BB.B.',
       '......H......',
     ] },
     { id: 'cmentarz', pl: 'CMENTARZ', en: 'THE CEMETERY', map: [
@@ -231,11 +232,11 @@
       '...BG...GB...',
       'GG.SS.G.SS.GG',
       '...SG.G.GS...',
-      '.B.S.BBB.S.B.',
+      'BB.S.BBB.S.BB',
       '.B.G.....G.B.',
       '.SS.B.S.B.SS.',
       '....B...B....',
-      '.BB.......BB.',
+      'BBB.......BBB',
       '......H......',
     ] },
     { id: 'boisko', pl: 'BOISKO', en: 'THE PITCH', map: [
@@ -244,7 +245,7 @@
       'G.G.S...S.G.G',
       'G.BG.....GB.G',
       'GGG..B.B..GGG',
-      '.G.B..B..B.G.',
+      'BG.B..B..B.GB',
       'BB..GBSBG..BB',
       '.G.B..B..B.G.',
       'GGG..B.B..GGG',
@@ -381,6 +382,7 @@
     var next32 = mulberry32(seed);
     function rand(n) { return Math.floor(next32() / 4294967296 * n); }
     var enemyFire = opts.enemyFire !== false, enemyAI = opts.enemyAI !== false, autoSpawn = opts.autoSpawn !== false;
+    var tail = Math.max(0, opts.tail | 0), clearT = tail;
     var invulnerableBase = !!opts.invulnerableBase;   // debug/soak only
 
     var tiles = new Uint8Array(NT * NT);
@@ -395,7 +397,7 @@
       frame: 0, phase: 'play', lostReason: null, tiles: tiles, baseAlive: true,
       shovel: { t: 0, blink: false }, freeze: 0, tanks: [], bullets: [], powerup: null,
       players: [], enemiesLeft: total, enemiesAlive: 0, enemiesRemaining: total,
-      events: [], eventKinds: [], stage: stage, nPlayers: nPlayers, spawnDelay: spawnDelay,
+      events: [], eventKinds: [], clearing: false, stage: stage, nPlayers: nPlayers, spawnDelay: spawnDelay,
     };
     var slots = [null, null, null, null, null, null, null, null];
     var bul = [null, null, null, null, null, null, null, null, null, null];
@@ -675,7 +677,7 @@
       if ((((m | 0xF0) & v) & 0xFF) === 0) return 0;
       var who = b.owner < 2 ? b.owner : -1;
       if ((v & 0xFC) === 0xC8) {                                                  // barn 6666-6681
-        if (S.baseAlive && invulnerableBase) { b.mode = 'hit'; b.hitAge = 0; }       // debug only: barn acts like steel
+        if (S.baseAlive && (invulnerableBase || S.clearing)) { b.mode = 'hit'; b.hitAge = 0; }       // debug only: barn acts like steel
         else if (S.baseAlive) {
           S.baseAlive = false; writeBase();
           b.mode = 'hit'; b.hitAge = 0;
@@ -880,7 +882,11 @@
       if (!S.baseAlive) { S.phase = 'lost'; S.lostReason = 'base'; return; }
       var any = false, i, livesLeft = 0;
       for (i = 2; i < 8; i++) if (slots[i]) any = true;
-      if (reserve === 0 && !any) { S.phase = 'won'; emit('stageClear', {}); return; }
+      if (reserve === 0 && !any) {
+        if (!S.clearing) { S.clearing = true; emit('stageClear', {}); }
+        if (clearT > 0) { clearT--; return; }                                    // the ROM plays on for 128 frames
+        S.phase = 'won'; return;
+      }
       for (i = 0; i < nPlayers; i++) livesLeft += pl[i].lives;
       if (livesLeft === 0) { S.phase = 'lost'; S.lostReason = 'lives'; }
     }
@@ -907,8 +913,8 @@
 
     function step(inp) {
       S.events = []; S.eventKinds = [];
-      if (S.phase !== 'play') { S.frame++; return; }
-      inputs = inp || [];
+      if (S.phase !== 'play' && !(tail && S.phase === 'lost')) { S.frame++; return; }
+      inputs = S.phase === 'play' ? inp || [] : [];
       var f = S.frame;
       buildOcc();
       iceDetect();
@@ -924,7 +930,7 @@
       bulletVsBullet();
       bulletVsTank();
       bonusPickup();
-      levelEnd();
+      if (S.phase === 'play') levelEnd();
       refresh();
       S.frame = f + 1;
     }
@@ -1002,7 +1008,7 @@
       var o = {}, k;
       for (k in opts.engine || {}) o[k] = opts.engine[k];
       o.seed = (seed + Math.imul(stage - first, 0x9E3779B1)) >>> 0;
-      o.players = opts.players; o.roster = opts.roster || 'campaign'; o.stage = stage; o.mow = !!opts.mow; o.carry = carried;
+      o.players = opts.players; o.roster = opts.roster || 'campaign'; o.stage = stage; o.mow = !!opts.mow; o.carry = carried; o.tail = opts.tail | 0;
       return create(o);
     }
     function status() {
@@ -1012,20 +1018,25 @@
       return stage < last ? 'clear' : 'won';
     }
     function sumKills(a, b) { return { basic: a.basic + b.basic, fast: a.fast + b.fast, power: a.power + b.power, armor: a.armor + b.armor }; }
+    function bonus(i) {              // 2P: 1000 points to whoever wrecked more machines on a cleared stage
+      var r = game.results(); if (r.length < 2 || game.state.phase !== 'won') return 0;
+      var n = r.map(function (q) { return q.kills.basic + q.kills.fast + q.kills.power + q.kills.armor; });
+      return n[i] > n[1 - i] ? 1000 : 0;
+    }
     function results() {
       return game.results().map(function (r, i) {
-        return { player: r.player, score: r.score, kills: past ? sumKills(past[i], r.kills) : r.kills };
+        return { player: r.player, score: r.score + bonus(i), kills: past ? sumKills(past[i], r.kills) : r.kills };
       });
     }
     function summary() {
       return game.results().map(function (r, i) {
-        return { player: i, kills: r.kills, mown: game.state.players[i].mown, score: r.score, stageScore: r.score - (carried ? carried[i].score : 0) };
+        return { player: i, kills: r.kills, mown: game.state.players[i].mown, bonus: bonus(i), score: r.score + bonus(i), stageScore: r.score + bonus(i) - (carried ? carried[i].score : 0) };
       });
     }
     function advance() {
       if (status() !== 'clear') return false;
       past = results().map(function (r) { return r.kills; });
-      carried = game.carry(); cleared++; stage++;
+      carried = game.carry().map(function (c, i) { c.score += bonus(i); return c; }); cleared++; stage++;
       game = make();
       return true;
     }

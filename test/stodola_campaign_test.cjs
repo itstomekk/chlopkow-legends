@@ -16,6 +16,17 @@ test('campaign: score and stars carry over, a player who is out stays out, the l
   const P = run.game.state.players; assert.equal(P[0].score, 1234); assert.equal(P[0].stars, 2); assert.equal(P[1].lives, 0); for (let i = 0; i < 600; i++) run.step([{ dir: -1, fire: false }, { dir: 0, fire: true }]); assert.ok(!run.game.state.tanks.some(t => t.side === 'player' && t.player === 1 && t.state === 'alive'));
   run.game.state.phase = 'won'; assert.equal(run.status, 'won'); assert.equal(run.cleared, 2); assert.equal(run.advance(), false);
 });
+test('no field gives the barn away: with an idle player it stands for at least 15 s in 9 of 10 runs', () => {
+  C.STAGES.forEach((st, n) => { const t = []; for (let seed = 1; seed <= 40; seed++) { const g = C.create({ seed: seed * 7919, stage: n + 1, roster: 'campaign' }); let f = 0; while (g.state.phase === 'play' && f < 9000) { g.step([{ dir: -1, fire: false }]); f++; } t.push(f); } t.sort((a, b) => a - b); assert.ok(t[4] >= 900, `${st.id}: ${t[4]} frames`); });
+});
+test('after the last machine the field plays on for 128 frames with the barn safe, then the stage is won; after a loss the enemies keep moving', () => {
+  const g = C.create({ seed: 3, tail: 128, roster: ['basic'], quickStart: true, enemyAI: false, enemyFire: false }); let f = 0; while (g.state.enemiesAlive === 0 || g.state.tanks.some(t => t.side === 'enemy' && t.state === 'spawn')) g.step([]); g._debug.hitEnemy(g.state.tanks.find(t => t.side === 'enemy').id, 0); while (!g.state.clearing) g.step([]);
+  const x0 = g.state.tanks[0].x; while (g.state.phase === 'play') { g.step([{ dir: 1, fire: false }]); f++; } assert.equal(f, 128); assert.equal(g.state.phase, 'won'); assert.ok(g.state.tanks[0].x < x0);
+  const h = C.create({ seed: 3, tail: 128, quickStart: true }); for (let i = 0; i < 200; i++) h.step([]); h._debug.setPlayer(0, { x: 64, y: 192, dir: 3 }); h.state.baseAlive = false; h.step([]); assert.equal(h.state.phase, 'lost'); const pos = () => h.state.tanks.filter(t => t.side === 'enemy').map(t => [t.x, t.y]).join(); const a = pos(), px = h.state.tanks[0].x; for (let i = 0; i < 60; i++) h.step([{ dir: 1, fire: true }]); assert.notEqual(pos(), a); assert.equal(h.state.tanks[0].x, px); assert.equal(h.state.phase, 'lost');
+});
+test('two players: 1000 points for more machines on a cleared stage, none on a tie', () => {
+  const run = C.campaign({ seed: 9, players: 2 }), P = run.game.state.players; P[0].kills.basic = 3; P[1].kills.basic = 5; assert.equal(run.summary()[1].bonus, 0); run.game.state.phase = 'won'; assert.deepEqual(run.summary().map(r => r.bonus), [0, 1000]); run.advance(); assert.deepEqual(run.game.state.players.map(p => p.score), [0, 1000]); run.game.state.phase = 'won'; assert.deepEqual(run.summary().map(r => r.bonus), [0, 0]);
+});
 test('mowing: grain becomes stubble only when switched on, for 10 points a tile', () => {
   const map = ['.............', '.............', '.............', '.............', '.............', '.............', '.............', '.............', '....G........', '....G........', '....G........', '.............', '......H......'];
   for (const mow of [true, false]) { const g = C.create({ seed: 2, players: 1, map, mow, quickStart: true }); for (let i = 0; i < 90; i++) g.step([{ dir: 0, fire: false }]); const n = g.state.tiles.filter(v => v === C.TILE.STUBBLE).length; if (mow) { assert.ok(n >= 8, String(n)); assert.equal(g.state.players[0].mown, n); assert.ok(g.state.players[0].score >= n * 10); } else { assert.equal(n, 0); assert.equal(g.state.players[0].score, 0); } }

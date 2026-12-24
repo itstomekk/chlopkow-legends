@@ -1,5 +1,7 @@
 # BITWA O STODOŁĘ: specyfikacja wiernego rdzenia (greybox)
 
+**Stan 2026-12-23: gra skończona (osiem pól, grafika, dźwięk, dotyk, pauza, koszenie); aktualny opis w `HANDOFF.md`. Poniżej zapis etapu greybox.**
+
 Status: zatwierdzone przez Tomka („go”, 2026-10-18). Etap 1–2 z planu: specyfikacja i greybox bez grafiki.
 **Wynik 2026-10-18: greybox gotowy lokalnie, czeka na playtest Tomka (etap 3).** Silnik `docs/js/stodola-core.js`:
 `node --test test/stodola_core_test.cjs` 41/41 (14 testów akceptacyjnych + reguły + 8 soaków po 20 000 klatek).

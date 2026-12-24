@@ -97,6 +97,10 @@ with sync_playwright() as p:
     pg.keyboard.up("Space")
     check(shots == 0, f"holding Space for 120 frames fired no extra shot (extra: {shots})")
 
+    # ---- P pauses the field and resumes it
+    fr = "__board.state.game.frame"
+    pg.keyboard.press("KeyP"); n0 = ev(fr); ev("__board.step(30)"); check(ev("__board.state.game.paused") and ev(fr) == n0, "P pauses the field"); pg.keyboard.press("KeyP"); ev("__board.step(30)"); check(ev(fr) == n0 + 30, "P again resumes it")
+
     # ---- Escape -> lobby, START -> new run
     pg.keyboard.press("Escape")
     check(ev("__board.ui && __board.ui.lobby && !__board.state"), "Escape returns to the lobby")
@@ -164,8 +168,8 @@ with sync_playwright() as p:
     pg.keyboard.down("ArrowUp"); ev("__board.step(64)"); pg.keyboard.up("ArrowUp"); pg.keyboard.down("ArrowLeft"); ev("__board.step(60)"); pg.keyboard.up("ArrowLeft"); pg.keyboard.down("ArrowUp"); ev("__board.step(20)"); pg.keyboard.up("ArrowUp")
     print("     mown", ev("__board.state.game.mown"), "sound", ev("JSON.stringify(__board.state.game.sound)"), ev("__board.state.game.status"), player(ev)); check(ev("__board.state.game.mown[0]") > 0, "driving over grain mows it"); check(ev("__board.state.game.sound.counts.mow") > 0 and ev("__board.state.game.sound.on"), "mowing is heard")
     pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_sad.png")); s0 = ev("__board.state.game.players[0].score")
-    ev("() => { __stodola.core.state.phase = 'won'; __board.step(170); }"); g = ev("__board.state.game"); check(g["inter"] and g["status"] == "clear", "the stage summary appears"); pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_summary.png"))
-    pg.keyboard.press("Space"); ev("__board.step(2)"); g = ev("__board.state.game"); check(g["stage"] == 5 and not g["inter"] and g["players"][0]["score"] >= s0, f"fire starts stage {g['stage']} with the score kept ({s0} -> {g['players'][0]['score']})"); ev("__board.step(400)"); pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_ulica.png"))
+    ev("() => { __stodola.core.state.phase = 'won'; __board.step(170); }"); g = ev("__board.state.game"); check(g["inter"] and g["status"] == "clear", "the stage summary appears"); ev("__board.step(60)"); pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_summary.png"))
+    pg.keyboard.press("Space"); ev("__board.step(2)"); g = ev("__board.state.game"); check(g["stage"] == 5 and not g["inter"] and g["players"][0]["score"] >= s0, f"fire starts stage {g['stage']} with the score kept ({s0} -> {g['players'][0]['score']})"); f0 = g["frame"]; check(g["intro"], "the barn doors open the next field"); ev("__board.step(60)"); check(ev(fr) == f0, "the field waits behind the doors"); ev("__board.step(400)"); pg.screenshot(path=os.path.join(SHOTS, "stodola_v2_ulica.png"))
     v = ev("(() => { const v = __board.venues.stodola; return v && [v.x, v.y, __game.isSpawnReachable(v.x, v.y)]; })()"); check(v and v[2], f"the flag stands by the barn on reachable ground {v}")
     check(ev("__stodola.STAGES.every((s, i) => s[0] === STODOLA_CORE.STAGES[i].pl && s[1] === STODOLA_CORE.STAGES[i].en)"), "lobby stage names match the engine"); ev("__board.close()"); check(not errs and not bad, f"campaign: no errors {errs[:3]} {bad[:3]}")
     ctx.close()

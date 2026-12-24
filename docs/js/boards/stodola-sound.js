@@ -28,7 +28,7 @@
     let engine = 'off';
     const log = k => { counts[k] = (counts[k] || 0) + 1; events.push(k); if (events.length > 60) events.shift(); };
     const debug = extra => Object.assign({ on: false, muted: muted(), ctx: null, engine, events: events.slice(), counts: Object.assign({}, counts), rms: 0 }, extra);
-    const NAMES = ['shot', 'straw', 'stone', 'explosion', 'mow', 'appear', 'pickup', 'life', 'barn', 'clear', 'jingle', 'lose'];
+    const NAMES = ['shot', 'straw', 'stone', 'explosion', 'mow', 'appear', 'pickup', 'life', 'barn', 'clear', 'jingle', 'lose', 'tick', 'doors'];
     if (!ac) {   // muted or no WebAudio: keep the event log, play nothing
       const idle = { engine(m) { engine = m; }, dispose() { engine = 'off'; }, debug: () => debug() };
       for (const n of NAMES) idle[n] = () => log(n);
@@ -85,6 +85,8 @@
       barn() { noise(1.3, 2200, 60, .8); tone(220, 34, 1.1, .2, 'sawtooth'); noise(.5, 5000, 800, .25, 'highpass', .12); },
       clear() { tune([587, 0, 587, 740, 880, 0, 740, 880, 1175], .1, .08, 'square'); tune([294, 0, 0, 370, 440, 0, 0, 440, 587], .1, .09, 'triangle'); },
       jingle() { tune([392, 494, 587, 494, 659, 587, 0, 784], .11, .075, 'square'); tune([196, 0, 247, 0, 262, 0, 294, 196], .11, .09, 'triangle'); },
+      tick() { tone(1180, 1180, .035, .05); },
+      doors() { noise(.5, 420, 160, .3); tone(92, 61, .35, .1, 'triangle', .28); },
       lose() { tune([392, 370, 330, 0, 294, 247, 196], .17, .08, 'triangle'); },
     };
     const GAP = { shot: .05, straw: .05, stone: .05, explosion: .08, mow: .11 };
