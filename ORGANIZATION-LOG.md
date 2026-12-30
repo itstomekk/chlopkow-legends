@@ -17,3 +17,20 @@
 ## 2026-11-27
 - Rebrand finished: GitHub repo `itstomekk/chlopkow-bolonia` renamed to `itstomekk/chlopkow-legends` (Pages `main:/docs`, https://itstomekk.github.io/chlopkow-legends/). A new redirect-only repo `itstomekk/chlopkow-bolonia` keeps the old Pages address working (path, query and hash kept).
 - Local folders renamed: `Hermes\projects\games\arek-w-chlopkowie` -> `Hermes\projects\games\chlopkow-legends`, and each worktree `arek-w-chlopkowie-<feature>` -> `chlopkow-legends-<feature>` (`git worktree move`, then `git worktree repair`). Old paths in generator logs, manifests, `plans/` and `_archive/` are historical records and were left as they are. Rollback: rename back and run `git worktree repair`.
+
+## 2026-12-22
+- Seven feature worktrees moved inside this folder with `git worktree move` (Tomek's approval, task #31). No merge, commit or push; uncommitted, untracked and ignored files moved with them.
+
+| Old | New | Branch |
+|---|---|---|
+| `games\chlopkow-legends-cywilizacja` | `games\chlopkow-legends\worktrees\cywilizacja` | `feat/cywilizacja-narodow` |
+| `games\chlopkow-legends-integrate` | `games\chlopkow-legends\worktrees\integrate` | `integrate/parallax` |
+| `games\chlopkow-legends-integrate2` | `games\chlopkow-legends\worktrees\integrate2` | `integrate/parallax-next` |
+| `games\chlopkow-legends-mapmem` | `games\chlopkow-legends\worktrees\mapmem` | `feat/map-memory` |
+| `games\chlopkow-legends-parallax` | `games\chlopkow-legends\worktrees\parallax` | `feat/brawl-farmyard-parallax` |
+| `games\chlopkow-legends-release` | `games\chlopkow-legends\worktrees\release` | `publish/sanki-tiles` |
+| `games\chlopkow-legends-sanki-feedback` | `games\chlopkow-legends\worktrees\sanki-feedback` | `feat/sanki-playtest-feedback` |
+
+- `worktrees/` added to `.gitignore`. Current paths updated in `AGENTS.md`, `HANDOFF.md`, `PLAN.md`, `IDEAS.md`. Notes inside each worktree keep their old paths, so its uncommitted state stays exactly as it was.
+- Backup: `AppData\Local\hermes\backups\chlopkow-worktrees-20261222\` (SHA-256 manifest of every file, copies of all uncommitted/untracked/ignored files, git worktree metadata, the edited docs).
+- Rollback: `git worktree move worktrees/<name> ../chlopkow-legends-<name>` for each row, then restore the docs from the backup.

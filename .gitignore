@@ -50,3 +50,8 @@ gen/tanks/*.png
 gen/stodola/stodola_*.png
 gen/stodola/gry_menu.png
 gen/wertepy/
+# feature worktrees (git worktree checkouts, see ORGANIZATION-LOG 2026-12-22)
+/worktrees/
+
+# screenshots that test/friends_test.py writes to the repo root
+/friends_*.png

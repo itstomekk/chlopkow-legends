@@ -33,3 +33,7 @@ The behaviour library includes run/jump/beg; the existing movement simulation is
 - Existing Frodo follow and WAJPER integration tests also pass locally.
 
 Repo note: only scripts, README, prompts (`raw/*.prompt.txt`), `out/report.json` and `out/frodo_review.png` are tracked; the generated sheets (`raw/*.png`) and other review media stay local, as does the WhatsApp sticker export. The shipped assets are `docs/img/frodo_poses.png/.json`.
+
+## Reference photos
+
+Real Frodo photos: `references/frodo/frodo_01..06.png` (Tomek's desktop uploads of 2026-09-27; originals in `%APPDATA%/Hermes/composer-images`). Private, gitignored, never publish.
